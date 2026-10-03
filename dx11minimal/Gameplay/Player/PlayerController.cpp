@@ -406,12 +406,15 @@ void PlayerController::ProcessMouse()
 
 				if (mouse->IsLButtonDown()) {
 					if (starProjectileEntity != nullptr) {
+						XMMATRIX vPos = GetMatrixFromDirection(transformProjectile->position - playerTransform->position, point3d(0, 1, 0));
+						playerTransform->mRotation = vPos;
 
 						if ((camera->position - transformProjectile->position).magnitude() >= 100 && !checkLength) {
 							
 							checkLength = true;
 						}
 						if (checkLength) {
+
 							point3d fpose = camera->position + GetLookVectorFromMatrix(camera->GetMatrixRotation()) * 101;
 							physicBodyProjectile->velocity = fpose - transformProjectile->position;
 						}
