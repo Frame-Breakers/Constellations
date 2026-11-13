@@ -36,6 +36,6 @@ float4 PS(VS_OUTPUT input) : SV_Target
 {
     float pi = 3.141519;
 
-    return float4(1, 1, 1, 1.);
+    return float4(1, 0, 1, 1.);
 
 }

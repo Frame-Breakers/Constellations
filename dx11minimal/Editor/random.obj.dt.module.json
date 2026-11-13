@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Editor\\random.obj",
+            "outputs": [
+                "Editor\\random.obj.dt.module.json",
+                "Editor\\random.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

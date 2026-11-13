@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Editor\\Point3d.obj",
+            "outputs": [
+                "Editor\\Point3d.h.obj.dt.module.json",
+                "Editor\\Point3d.h.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

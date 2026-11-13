@@ -50,16 +50,16 @@ float star(float2 uv)
     float c = saturate(1. - 1. * length(uv));
     c = pow(c, 3);
     c *= saturate(1. - 228. * abs(uv.x) * abs(uv.y));
-    c += pow(sin(length(uv * 3.14)), 118) * .03;
+    c += pow(sin(length(uv * 3.14)), 1018) * .03;
     return c;
 }
 
 float4 PS(VS_OUTPUT input) : SV_Target
 {
     float c = star(input.uv);
-    c += star(rotZ(float3(input.uv,0),45*3.14/180).xy*1.5);
+    c += star(rotZ(float3(input.uv,0),45*3.14/180).xy*3.5);
     //c /= 2;
 
-    return float4(c, c, c*1.2, 1);
+    return float4(c, c, c, 1);
 
 }

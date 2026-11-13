@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Editor\\utils.obj",
+            "outputs": [
+                "Editor\\utils.cpp.obj.dt.module.json",
+                "Editor\\utils.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

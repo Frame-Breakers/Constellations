@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Editor\\LivePT.obj",
+            "outputs": [
+                "Editor\\LivePT.h.obj.dt.module.json",
+                "Editor\\LivePT.h.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

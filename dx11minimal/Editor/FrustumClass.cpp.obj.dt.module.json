@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Editor\\FrustumClass.obj",
+            "outputs": [
+                "Editor\\FrustumClass.cpp.obj.dt.module.json",
+                "Editor\\FrustumClass.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

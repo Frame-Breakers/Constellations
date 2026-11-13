@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Editor\\constants.obj",
+            "outputs": [
+                "Editor\\constants.h.obj.dt.module.json",
+                "Editor\\constants.h.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}

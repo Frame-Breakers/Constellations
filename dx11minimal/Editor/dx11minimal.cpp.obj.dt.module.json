@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "Editor\\dx11minimal.obj",
+            "outputs": [
+                "Editor\\dx11minimal.cpp.obj.dt.module.json",
+                "Editor\\dx11minimal.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}
