@@ -7,7 +7,6 @@ on:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    # Фильтруем: игнорируем ботов, а из лейблов ловим только "готово к приемке"
     if: |
       github.actor != 'dependabot[bot]' &&
       github.actor != 'github-actions[bot]' &&
@@ -22,7 +21,7 @@ jobs:
           EVENT_PAYLOAD: ${{ toJson(github.event) }}
           ACTOR: ${{ github.actor }}
         run: |
-          python3 -c '
+          python3 - << 'EOF'
           import os, json, urllib.request, html
 
           # === НАСТРОЙКИ ПОЛЬЗОВАТЕЛЕЙ (ЗАПОЛНИТЕ СВОИ ДАННЫЕ) ===
@@ -30,7 +29,8 @@ jobs:
 
           # Сопоставление: "Логин_в_GitHub": "@тег_в_Telegram"
           USER_MAP = {
-              "AlexPichugin123": "@lexa_dragon",
+              "AlexPichugin123": "@kacherga_00",
+              
           }
           # =======================================================
 
@@ -50,18 +50,17 @@ jobs:
                   f"🆕 <b>Новая задача #{number}</b>\n"
                   f"{title}\n\n"
                   f"👤 Создал: {actor}\n"
-                  f"🔗 <a href=\"{url}\">Открыть задачу</a>"
+                  f"🔗 <a href='{url}'>Открыть задачу</a>"
               )
 
           elif action == "assigned":
               gh_assignee = event.get("assignee", {}).get("login", "")
-              # Берем тег из словаря, если не найден — пишем GitHub логин
               tg_tag = USER_MAP.get(gh_assignee, f"@{gh_assignee}")
               text = (
                   f"📌 <b>Назначен исполнитель на #{number}</b>\n"
                   f"{title}\n\n"
                   f"👨‍💻 Исполнитель: {tg_tag} (назначил {actor})\n"
-                  f"🔗 <a href=\"{url}\">Открыть задачу</a>"
+                  f"🔗 <a href='{url}'>Открыть задачу</a>"
               )
 
           elif action == "labeled":
@@ -72,11 +71,12 @@ jobs:
                       f"{title}\n\n"
                       f"🔔 Ревьюер: {TECHLEAD_TG}\n"
                       f"👤 Перевел: {actor}\n"
-                      f"🔗 <a href=\"{url}\">Перейти к проверке</a>"
+                      f"🔗 <a href='{url}'>Перейти к проверке</a>"
                   )
 
           if text:
-              api_url = f"https://telegram.org{os.environ[\"BOT_TOKEN\"]}/sendMessage"
+              bot_token = os.environ["BOT_TOKEN"]
+              api_url = f"https://telegram.org{bot_token}/sendMessage"
               payload = {
                   "chat_id": os.environ["CHAT_ID"],
                   "message_thread_id": int(os.environ["TOPIC_ID"]),
@@ -90,4 +90,4 @@ jobs:
                   headers={"Content-Type": "application/json"}
               )
               urllib.request.urlopen(req)
-          '
+          EOF
