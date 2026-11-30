@@ -24,10 +24,9 @@ jobs:
           python3 - << 'EOF'
           import os, json, urllib.request, html
 
-          # === НАСТРОЙКИ ПОЛЬЗОВАТЕЛЕЙ (ЗАПОЛНИТЕ СВОИ ДАННЫЕ) ===
-          TECHLEAD_TG = "@lexa_dragon"  # Тег техлида в Telegram
+          # === НАСТРОЙКИ ПОЛЬЗОВАТЕЛЕЙ ===
+          TECHLEAD_TG = "@lexa_dragon"
 
-          # Сопоставление: "Логин_в_GitHub": "@тег_в_Telegram"
           USER_MAP = {
               "AlexPichugin123": "@lexa_dragon",
               "Stipax27": "@monkydlyffy",
@@ -42,9 +41,9 @@ jobs:
               "Nomerrrok": "@Nomerrrok",
               "paulzel77": "@paulzel77",
               "pokajembox": "@smirnov2it",
-              "tishatishina": "@sinnygloria",
+              "tishatishina": "@sinnygloria"
           }
-          # =======================================================
+          # ===============================
 
           event = json.loads(os.environ["EVENT_PAYLOAD"])
           action = event.get("action")
@@ -102,7 +101,5 @@ jobs:
                   data=json.dumps(payload).encode("utf-8"),
                   headers={"Content-Type": "application/json"}
               )
-              urllib.request.urlopen(req)
-          EOF
               urllib.request.urlopen(req)
           EOF
