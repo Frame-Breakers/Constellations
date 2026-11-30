@@ -1,0 +1,93 @@
+name: GitHub to Telegram Notifications
+
+on:
+  issues:
+    types: [opened, assigned, labeled]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    # Фильтруем: игнорируем ботов, а из лейблов ловим только "готово к приемке"
+    if: |
+      github.actor != 'dependabot[bot]' &&
+      github.actor != 'github-actions[bot]' &&
+      (github.event.action != 'labeled' || github.event.label.name == 'готово к приемке')
+
+    steps:
+      - name: Send Telegram Notification
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          EVENT_PAYLOAD: ${{ toJson(github.event) }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          python3 -c '
+          import os, json, urllib.request, html
+
+          # === НАСТРОЙКИ ПОЛЬЗОВАТЕЛЕЙ (ЗАПОЛНИТЕ СВОИ ДАННЫЕ) ===
+          TECHLEAD_TG = "@lexa_dragon"  # Тег техлида в Telegram
+
+          # Сопоставление: "Логин_в_GitHub": "@тег_в_Telegram"
+          USER_MAP = {
+              "AlexPichugin123": "@lexa_dragon",
+          }
+          # =======================================================
+
+          event = json.loads(os.environ["EVENT_PAYLOAD"])
+          action = event.get("action")
+          issue = event.get("issue", {})
+          
+          title = html.escape(issue.get("title", "Без названия"))
+          url = issue.get("html_url", "")
+          number = issue.get("number", "")
+          actor = os.environ["ACTOR"]
+
+          text = ""
+
+          if action == "opened":
+              text = (
+                  f"🆕 <b>Новая задача #{number}</b>\n"
+                  f"{title}\n\n"
+                  f"👤 Создал: {actor}\n"
+                  f"🔗 <a href=\"{url}\">Открыть задачу</a>"
+              )
+
+          elif action == "assigned":
+              gh_assignee = event.get("assignee", {}).get("login", "")
+              # Берем тег из словаря, если не найден — пишем GitHub логин
+              tg_tag = USER_MAP.get(gh_assignee, f"@{gh_assignee}")
+              text = (
+                  f"📌 <b>Назначен исполнитель на #{number}</b>\n"
+                  f"{title}\n\n"
+                  f"👨‍💻 Исполнитель: {tg_tag} (назначил {actor})\n"
+                  f"🔗 <a href=\"{url}\">Открыть задачу</a>"
+              )
+
+          elif action == "labeled":
+              label_name = event.get("label", {}).get("name", "")
+              if label_name == "готово к приемке":
+                  text = (
+                      f"👀 <b>Задача #{number} готова к приемке!</b>\n"
+                      f"{title}\n\n"
+                      f"🔔 Ревьюер: {TECHLEAD_TG}\n"
+                      f"👤 Перевел: {actor}\n"
+                      f"🔗 <a href=\"{url}\">Перейти к проверке</a>"
+                  )
+
+          if text:
+              api_url = f"https://telegram.org{os.environ[\"BOT_TOKEN\"]}/sendMessage"
+              payload = {
+                  "chat_id": os.environ["CHAT_ID"],
+                  "message_thread_id": int(os.environ["TOPIC_ID"]),
+                  "text": text,
+                  "parse_mode": "HTML",
+                  "disable_web_page_preview": True
+              }
+              req = urllib.request.Request(
+                  api_url,
+                  data=json.dumps(payload).encode("utf-8"),
+                  headers={"Content-Type": "application/json"}
+              )
+              urllib.request.urlopen(req)
+          '
