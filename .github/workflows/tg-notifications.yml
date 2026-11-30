@@ -75,11 +75,11 @@ jobs:
                   )
 
           if text:
-              bot_token = os.environ["BOT_TOKEN"]
+              bot_token = os.environ["BOT_TOKEN"].strip()
               api_url = f"https://telegram.org{bot_token}/sendMessage"
               payload = {
-                  "chat_id": os.environ["CHAT_ID"],
-                  "message_thread_id": int(os.environ["TOPIC_ID"]),
+                  "chat_id": os.environ["CHAT_ID"].strip(),
+                  "message_thread_id": int(os.environ["TOPIC_ID"].strip()),
                   "text": text,
                   "parse_mode": "HTML",
                   "disable_web_page_preview": True
@@ -89,5 +89,7 @@ jobs:
                   data=json.dumps(payload).encode("utf-8"),
                   headers={"Content-Type": "application/json"}
               )
+              urllib.request.urlopen(req)
+          EOF
               urllib.request.urlopen(req)
           EOF
