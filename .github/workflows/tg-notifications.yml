@@ -94,7 +94,8 @@ jobs:
                   "message_thread_id": int(os.environ["TOPIC_ID"].strip()),
                   "text": text,
                   "parse_mode": "HTML",
-                  "disable_web_page_preview": True
+                  "disable_web_page_preview": True,
+                  "disable_notification": True
               }
               req = urllib.request.Request(
                   api_url,
