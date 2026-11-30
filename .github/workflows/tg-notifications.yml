@@ -76,7 +76,8 @@ jobs:
 
           if text:
               bot_token = os.environ["BOT_TOKEN"].strip()
-              api_url = f"https://telegram.org{bot_token}/sendMessage"
+              host = "api.telegram.org"
+              api_url = "https://" + host + "/bot" + bot_token + "/sendMessage"
               payload = {
                   "chat_id": os.environ["CHAT_ID"].strip(),
                   "message_thread_id": int(os.environ["TOPIC_ID"].strip()),
