@@ -2,7 +2,7 @@ name: GitHub to Telegram Notifications
 
 on:
   issues:
-    types: [opened, assigned, labeled]
+    types: [assigned, labeled]
 
 jobs:
   notify:
@@ -11,7 +11,6 @@ jobs:
       github.actor != 'dependabot[bot]' &&
       github.actor != 'github-actions[bot]' &&
       (github.event.action != 'labeled' || github.event.label.name == 'готово к приемке')
-
     steps:
       - name: Send Telegram Notification
         env:
@@ -26,7 +25,6 @@ jobs:
 
           # === НАСТРОЙКИ ПОЛЬЗОВАТЕЛЕЙ ===
           TECHLEAD_TG = "@lexa_dragon"
-
           USER_MAP = {
               "AlexPichugin123": "@lexa_dragon",
               "Stipax27": "@monkydlyffy",
@@ -48,7 +46,6 @@ jobs:
           event = json.loads(os.environ["EVENT_PAYLOAD"])
           action = event.get("action")
           issue = event.get("issue", {})
-          
           title = html.escape(issue.get("title", "Без названия"))
           url = issue.get("html_url", "")
           number = issue.get("number", "")
@@ -56,15 +53,7 @@ jobs:
 
           text = ""
 
-          if action == "opened":
-              text = (
-                  f"🆕 <b>Новая задача #{number}</b>\n"
-                  f"{title}\n\n"
-                  f"👤 Создал: {actor}\n"
-                  f"🔗 <a href='{url}'>Открыть задачу</a>"
-              )
-
-          elif action == "assigned":
+          if action == "assigned":
               gh_assignee = event.get("assignee", {}).get("login", "")
               tg_tag = USER_MAP.get(gh_assignee, f"@{gh_assignee}")
               text = (
@@ -73,7 +62,6 @@ jobs:
                   f"👨‍💻 Исполнитель: {tg_tag} (назначил {actor})\n"
                   f"🔗 <a href='{url}'>Открыть задачу</a>"
               )
-
           elif action == "labeled":
               label_name = event.get("label", {}).get("name", "")
               if label_name == "готово к приемке":
@@ -89,6 +77,7 @@ jobs:
               bot_token = os.environ["BOT_TOKEN"].strip()
               host = "api.telegram.org"
               api_url = "https://" + host + "/bot" + bot_token + "/sendMessage"
+
               payload = {
                   "chat_id": os.environ["CHAT_ID"].strip(),
                   "message_thread_id": int(os.environ["TOPIC_ID"].strip()),
@@ -97,6 +86,7 @@ jobs:
                   "disable_web_page_preview": True,
                   "disable_notification": True
               }
+
               req = urllib.request.Request(
                   api_url,
                   data=json.dumps(payload).encode("utf-8"),
