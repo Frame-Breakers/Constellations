@@ -20,7 +20,6 @@
 #ifdef _EDITOR
 #include "Vendors/LivePT/LivePT.h"
 #include "EditorTools/editorclass.h"
-#include "EditorTools/EditorUI.h"
 #else
 #include "Gameplay/Player/PlayerController.h"
 #endif
@@ -66,7 +65,6 @@ private:
 
 #ifdef _EDITOR
 	EditorClass* editor;
-	EditorUI* editorUI;
 #else
 	PlayerController* playerController;
 #endif
@@ -87,6 +85,8 @@ private:
 
 	void CreateUI();
 	void InitSystems();
+
+	void UpdateFrameAspect();
 
 	void CreateSpaceBackground(Entity*, int);
 	void CreateAries(Entity*);

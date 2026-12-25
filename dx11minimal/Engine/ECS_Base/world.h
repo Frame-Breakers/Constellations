@@ -15,6 +15,10 @@
 #include "../Camera/cameraclass.h"
 #include "../Lib/isingleton.h"
 
+#ifdef _EDITOR
+#include "../../EditorTools/editorclass.h"
+#endif
+
 /////////////
 // GLOBALS //
 /////////////
@@ -97,6 +101,10 @@ private:
 	std::vector<std::unique_ptr<System>> renderSystems;
 
 	bool firstFrame = true;
+
+#ifdef _EDITOR
+	EditorClass* editor;
+#endif
 
 private:
 	void RenderPerlinNoise();

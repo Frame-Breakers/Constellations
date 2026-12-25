@@ -32,6 +32,10 @@ DWORD battleStartTime;
 #include "Framework/resource.h"
 #include "LevelManagerClass.h"
 
+#ifdef _EDITOR // Connecting imgui for main file
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam); // Declaring a handler
+#endif
+
 #define MAX_LOADSTRING 100
 //#define _BORDERED_WINDOW
                             // current instance
@@ -89,7 +93,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     MSG msg = { 0 };
 
     timer::StartCounter();
+#ifdef _EDITOR
+    ShowCursor(TRUE);
+#else
     ShowCursor(FALSE);
+#endif
 
     // Main message loop:
     while (msg.message != WM_QUIT)
@@ -244,6 +252,11 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow, WindowClass* window)
 //
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
+#ifdef _EDITOR
+    if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam)) // If ImGui has processed a message, we stop passing it on to the game
+        return true;
+#endif
+
     switch (message)
     {
     case WM_KEYDOWN:

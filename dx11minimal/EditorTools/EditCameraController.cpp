@@ -6,6 +6,8 @@
 
 #include "../GlobalConfigs.h"
 
+#include "../Vendors/imgui/imgui.h"
+
 #include <format>
 #include <string>
 
@@ -39,6 +41,9 @@ void EditCameraController::Shutdown()
 
 void EditCameraController::Update()
 {
+	if (ImGui::GetIO().WantCaptureMouse || ImGui::GetIO().WantCaptureKeyboard)
+		return;
+
 	ProcessRotation();
 	ProcessPosition();
 }

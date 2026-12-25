@@ -223,6 +223,7 @@ void MouseClass::RenderCursor() {
 
 void MouseClass::UpdateSystemCursorVisibility()
 {
+#ifndef _EDITOR
 	const bool shouldHideSystemCursor = visible && window->IsActive();
 	if (shouldHideSystemCursor == systemCursorHidden) {
 		return;
@@ -236,4 +237,7 @@ void MouseClass::UpdateSystemCursorVisibility()
 	}
 
 	systemCursorHidden = shouldHideSystemCursor;
+#else
+	ShowCursor(TRUE);
+#endif
 }

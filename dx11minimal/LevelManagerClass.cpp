@@ -48,6 +48,20 @@ bool LevelManagerClass::Initialize()
 	questManager = Singleton::GetInstance<QuestManager>();
 
 	Dx11Init(window->hWnd, window->width, window->height);
+
+#if _EDITOR
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+	ImGui::StyleColorsDark();
+
+	ImGui_ImplWin32_Init(window->hWnd);
+	ImGui_ImplDX11_Init(device, context);
+
+	editor = Singleton::GetInstance<EditorClass>();
+#endif
+
 	std::thread modelsLoadingThread(&LevelManagerClass::LoadModels, this);
 
 	D3D11_BUFFER_DESC boneDesc = {};
@@ -58,7 +72,7 @@ bool LevelManagerClass::Initialize()
 	device->CreateBuffer(&boneDesc, nullptr, &m_BoneBuffer);
 
 	// window params into const buffer
-	ConstBuf::frame.aspect = XMFLOAT4(window->aspect, window->iaspect, float(window->width), float(window->height));
+	UpdateFrameAspect();
 
 	ConstBuf::factors.AriesNebulaLerpFactor = 0;
 	ConstBuf::UpdateFactors();
@@ -171,10 +185,7 @@ bool LevelManagerClass::Initialize()
 
 	InitSystems();
 
-#ifdef _EDITOR
-	editor = Singleton::GetInstance<EditorClass>();
-	editorUI = Singleton::GetInstance<EditorUI>();
-#else
+#ifndef _EDITOR
 	playerController = new PlayerController();
 	playerController->Initialize(player);
 #endif
@@ -259,12 +270,6 @@ void LevelManagerClass::Shutdown()
 		delete editor;
 		editor = 0;
 	}
-	if (editorUI)
-	{
-		editorUI->Shutdown();
-		delete editorUI;
-		editorUI = 0;
-	}
 #else
 	if (playerController)
 	{
@@ -312,6 +317,12 @@ void LevelManagerClass::Shutdown()
 		m_BoneBuffer->Release();
 		m_BoneBuffer = nullptr;
 	}
+
+#if _EDITOR
+	ImGui_ImplDX11_Shutdown();
+	ImGui_ImplWin32_Shutdown();
+	ImGui::DestroyContext();
+#endif
 }
 
 void LevelManagerClass::Frame()
@@ -328,9 +339,7 @@ void LevelManagerClass::Frame()
 
 	m_Transform2DDebugUI.UpdateToggle();
 
-#ifdef _EDITOR
-	editor->Update();
-#else
+#ifndef _EDITOR
 	playerController->ProcessInput();
 	playerController->ProcessMouse();
 	playerController->abilities->Update();
@@ -390,7 +399,7 @@ void LevelManagerClass::Frame()
 
 	// DEBUG
 
-	ConstBuf::frame.aspect = XMFLOAT4{ float(window->aspect), float(window->iaspect), float(window->width), float(window->height) };
+	UpdateFrameAspect();
 
 	m_World->UpdateCompute();
 #ifndef _EDITOR
@@ -404,14 +413,24 @@ void LevelManagerClass::Frame()
 	playerController->ProcessCamera();
 #endif
 
+#ifdef _EDITOR
+	D3D11_VIEWPORT d3dViewport = {};
+	d3dViewport.TopLeftX = editor->viewportRect.x;
+	d3dViewport.TopLeftY = editor->viewportRect.y;
+	d3dViewport.Width = editor->viewportRect.width;
+	d3dViewport.Height = editor->viewportRect.height;
+	d3dViewport.MinDepth = 0.0f;
+	d3dViewport.MaxDepth = 1.0f;
+	context->RSSetViewports(1, &d3dViewport);
+#endif
 	m_World->UpdateRender();
 
 #ifdef _EDITOR
-	editorUI->Update();
+	editor->Update();
+#else
+	mouse->RenderCursor();
 #endif
 
-
-	mouse->RenderCursor();
 	Draw::Present();
 }
 
@@ -1286,4 +1305,19 @@ void LevelManagerClass::ShowGameOverMessage(const wchar_t* message, const point3
 	// Автоудаление через 3 секунды
 	DelayedDestroy* delayed = gameOverContainer->AddComponent<DelayedDestroy>();
 	delayed->lifeTime = 3000;
+}
+
+
+void LevelManagerClass::UpdateFrameAspect()
+{
+#ifdef _EDITOR
+	float vpW = editor->viewportRect.width;
+	float vpH = editor->viewportRect.height;
+
+	window->width = vpW;
+	window->height = vpH;
+	window->aspect = vpH / vpW;
+	window->iaspect = vpW / vpH;
+#endif
+	ConstBuf::frame.aspect = XMFLOAT4{ float(window->aspect), float(window->iaspect), float(window->width), float(window->height) };
 }

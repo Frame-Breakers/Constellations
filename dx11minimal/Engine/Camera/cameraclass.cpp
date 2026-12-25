@@ -65,6 +65,11 @@ XMMATRIX CameraClass::GetMatrixRotation()
 
 void CameraClass::Render()
 {
+#ifdef _EDITOR
+	iaspect = ConstBuf::frame.aspect.y;
+	UpdateProjectionMatrix();
+#endif
+
 	XMFLOAT3 up, pos, lookAt;
 	XMVECTOR upVector, positionVector, lookAtVector;
 

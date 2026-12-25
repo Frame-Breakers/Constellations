@@ -2,6 +2,7 @@
 // Filename: World.cpp
 ////////////////////////////////////////////////////////////////////////////////
 #include "world.h"
+#include "../Lib/singleton.h"
 
 using namespace std;
 
@@ -27,6 +28,9 @@ void World::Initialize()
 	m_Camera->position = point3d(0.0f, 0.0f, -10.0f);
 
 	entityStorage = Singleton::GetInstance<EntityStorage>();
+#ifdef _EDITOR
+	editor = Singleton::GetInstance<EditorClass>();
+#endif
 }
 
 
@@ -136,6 +140,16 @@ void World::UpdateRender()
 	}
 
 	Textures::CreateMipMap();
+
+#ifdef _EDITOR
+	// Запоминаем индекс текстуры с отрендеренной сценой и переключаемся на главный экран
+	int sceneTexIndex = Textures::currentRT;
+	Textures::RenderTarget(mainRTIndex, 0);
+	Draw::Clear({ 0.1f, 0.1f, 0.1f, 1.0f }); // очищаем фон главного окна
+
+	// Передаем готовую текстуру сцены в EditorClass
+	editor->sceneSRV = Textures::Texture[sceneTexIndex].TextureResView;
+#else
 	Draw::OutputRenderTextures();
 
 	Blend::Blending(Blend::blendmode::off, Blend::blendop::add);
@@ -145,6 +159,7 @@ void World::UpdateRender()
 	Shaders::vShader(10);
 	Shaders::pShader(100);
 	context->Draw(6, 0);
+#endif
 }
 
 ///////////////////////
