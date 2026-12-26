@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../Engine/Lib/isingleton.h"
+#include "../../Engine/Lib/logging.h"
 
 #include "../../Vendors/imgui/imgui.h"
 #include "../../Vendors/imgui/imgui_internal.h"

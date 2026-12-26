@@ -114,8 +114,7 @@ bool LevelManagerClass::Initialize()
 	//worldFolder = entityStorage->CreateEntity("World"); // COMMENTED RECENTLY
 
 	Entity* player = CreatePlayer();
-
-	worldFolder = entityStorage->LoadEntityFromFile("World");
+	worldFolder = entityStorage->LoadEntityFromFile("World", entityStorage->gameScene);
 	//MapBuild::BuildMaze(); // COMMENTED RECENTLY
 
 
@@ -617,7 +616,7 @@ Entity* LevelManagerClass::CreatePlayer(Entity* folder)
 
 	entityStorage->SaveEntityToFile(player, "Player");*/
 
-	Entity* player = entityStorage->LoadEntityFromFile("Player");
+	Entity* player = entityStorage->LoadEntityFromFile("Player", entityStorage->gameScene);
 
 	return player;
 }

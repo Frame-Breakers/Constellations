@@ -4,10 +4,20 @@
 using namespace std;
 
 
-void SceneExplorer::Initialize()
+void SceneExplorer::Initialize(Entity* PickingParentFor)
 {
+    pickingParentFor = PickingParentFor;
+
     entityStorage = Singleton::GetInstance<EntityStorage>();
     selectedEntity = nullptr;
+
+    pendingDragSource = nullptr;
+    pendingDragTarget = nullptr;
+    hasPendingReparent = false;
+
+    pendingOpenEntity = nullptr;
+
+    showHiddenEntities = false;
 }
 
 
@@ -17,56 +27,254 @@ void SceneExplorer::Update()
 
     ImGui::Begin("Scene Explorer");
 
-    for (Entity* entity : entityStorage->entities)
+    // Обработка ПКМ по шапке окна (заголовку "Scene Explorer")
+    if (ImGui::IsItemHovered() && ImGui::IsMouseReleased(ImGuiMouseButton_Right))
     {
-        if (entity && entity->GetParent() == nullptr)
-        {
-            DrawEntityNode(entity);
-        }
+        ImGui::OpenPopup("SceneExplorerContextMenu");
     }
 
+    // Отрисовка дерева сущностей в зависимости от флага
+    if (showHiddenEntities) {
+        for (Entity* entity : entityStorage->entities)
+        {
+            if (entity && entity->GetParent() == nullptr)
+            {
+                DrawEntityNode(entity);
+            }
+        }
+    }
+    else {
+        if (entityStorage->gameScene) {
+            for (Entity* entity : entityStorage->gameScene->GetChildren()) {
+                DrawEntityNode(entity);
+            }
+        }
+    }
+    DragNodeToEmptySpace();
+
+    // Снятие выделения при ЛКМ на пустое место (не затрагивая клики по самим элементам)
     if (ImGui::IsMouseDown(0) && ImGui::IsWindowHovered())
     {
         selectedEntity = nullptr;
     }
 
+    // Открытие того же контекстного меню по ПКМ на пустом пространстве окна
+    if (ImGui::IsWindowHovered() && !ImGui::IsAnyItemHovered() && ImGui::IsMouseReleased(ImGuiMouseButton_Right))
+    {
+        ImGui::OpenPopup("SceneExplorerContextMenu");
+    }
+
+    // Само всплывающее меню
+    if (ImGui::BeginPopup("SceneExplorerContextMenu"))
+    {
+        if (ImGui::MenuItem("Add entity"))
+        {
+            Entity* parent = showHiddenEntities ? nullptr : entityStorage->gameScene;
+            Entity* newEntity = entityStorage->CreateEntity("Unnamed", parent);
+            selectedEntity = newEntity; // сразу выделяем созданный объект
+        }
+
+        ImGui::Separator();
+        ImGui::MenuItem("Show hidden entities", nullptr, &showHiddenEntities);
+
+        ImGui::EndPopup();
+    }
+
+    // Удаление выделенного entity по клавише Delete
+    if (selectedEntity != nullptr &&
+        !ImGui::GetIO().WantTextInput &&
+        ImGui::IsKeyPressed(ImGuiKey_Delete, false))
+    {
+        selectedEntity->Destroy();
+        selectedEntity = nullptr;
+    }
+
+
     ImGui::End();
+
+    EmptyParentPicking();
+    ReparentPending();
 }
 
 
 
 void SceneExplorer::DrawEntityNode(Entity* entity)
 {
-    if (!entity) return;
+    if (!entity || entity->IsDeleting()) return;
 
     // 1. Настраиваем флаги узла дерева
     ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
     if (selectedEntity == entity)
         flags |= ImGuiTreeNodeFlags_Selected;
 
-    // TODO: Подставьте ваш способ проверки, есть ли у entity дочерние объекты
-    // Например: entity->children.empty() или entity->GetChildren().empty()
     bool hasChildren = !entity->GetChildren().empty();
     if (!hasChildren)
         flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-    // 2. Рисуем узел (используем указатель (void*)entity как уникальный ID, чтобы объекты с одинаковым именем вроде "arrow" не конфликтовали!)
-    // TODO: Подставьте ваше поле имени, например entity->name.c_str()
+    // Рисуем узел (используем указатель (void*)entity как уникальный ID, чтобы объекты с одинаковым именем вроде "arrow" не конфликтовали!)
+    OpenPending(entity);
     bool opened = ImGui::TreeNodeEx((void*)entity, flags, "%s", entity->name.c_str());
 
-    // 3. Обработка клика для выбора объекта
-    if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
+    Log(pickingParentFor != nullptr);
+    // Левый клик — выделяем объект
+    if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !ImGui::IsItemToggledOpen())
     {
-        selectedEntity = entity;
+        if (pickingParentFor != nullptr)
+        {
+            // Мы в режиме выбора родителя: назначаем родителя, но НЕ меняем selectedEntity!
+            if (entity != pickingParentFor && !entity->IsDescendantOf(pickingParentFor))
+            {
+                pickingParentFor->SetParent(entity);
+                pendingOpenEntity = entity;
+            }
+            pickingParentFor = nullptr;
+        }
+        else
+        {
+            // Обычный режим: выделяем объект
+            selectedEntity = entity;
+        }
     }
 
-    // 4. Если узел раскрыт и у него есть дети — рисуем их рекурсивно
+    // Контекстное меню при ПКМ конкретно по этому entity
+    if (ImGui::BeginPopupContextItem())
+    {
+        selectedEntity = entity; // удобно сразу выделять объект, по которому нажали ПКМ
+
+        if (ImGui::MenuItem("Add child"))
+        {
+            Entity* newEntity = entityStorage->CreateEntity("Unnamed", entity);
+            selectedEntity = newEntity;
+            // Раскрываем родительский узел, чтобы сразу увидеть созданного ребенка
+            pendingOpenEntity = entity;
+        }
+
+        if (ImGui::MenuItem("Delete", "Del"))
+        {
+            if (selectedEntity == entity)
+                selectedEntity = nullptr;
+            entity->Destroy();
+        }
+
+        ImGui::EndPopup();
+    }
+
+    DragNode(entity);
+
+    // Если узел раскрыт и у него есть дети — рисуем их рекурсивно
     if (opened && hasChildren)
     {
-        for (Entity* child : entity->GetChildren()) // TODO: ваш цикл по детям
+        for (Entity* child : entity->GetChildren())
         {
             DrawEntityNode(child);
         }
         ImGui::TreePop();
+    }
+}
+
+
+void SceneExplorer::DragNode(Entity* entity)
+{
+    // ImGui сам ждет небольшого смещения мыши при зажатой ЛКМ перед активацией
+    if (ImGui::BeginDragDropSource())
+    {
+        selectedEntity = entity; // выделяем перетаскиваемый объект
+        ImGui::SetDragDropPayload("SCENE_ENTITY_DND", &entity, sizeof(Entity*));
+
+        // Полупрозрачная копия кнопки рядом с курсором
+        ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.6f);
+        ImGui::Button(entity->name.c_str());
+        ImGui::PopStyleVar();
+
+        ImGui::EndDragDropSource();
+    }
+
+    // --- СБРОС НА ДРУГОЙ ENTITY (Drop Target) ---
+    if (ImGui::BeginDragDropTarget())
+    {
+        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENE_ENTITY_DND"))
+        {
+            pendingDragSource = *(Entity**)payload->Data;
+            pendingDragTarget = entity;
+            hasPendingReparent = true;
+        }
+        ImGui::EndDragDropTarget();
+    }
+}
+
+
+void SceneExplorer::DragNodeToEmptySpace()
+{
+    // Заполняем оставшееся пустое пространство окна невидимой зоной для сброса (Drop Target)
+    ImVec2 availSize = ImGui::GetContentRegionAvail();
+    if (availSize.y < 30.0f) availSize.y = 30.0f; // минимальная зона снизу, даже если список длинный
+    ImGui::Dummy(ImVec2(max(1.0f, availSize.x), availSize.y));
+
+    if (ImGui::BeginDragDropTarget())
+    {
+        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENE_ENTITY_DND"))
+        {
+            pendingDragSource = *(Entity**)payload->Data;
+            pendingDragTarget = showHiddenEntities ? nullptr : entityStorage->gameScene;
+            hasPendingReparent = true;
+        }
+        ImGui::EndDragDropTarget();
+    }
+}
+
+
+void SceneExplorer::ReparentPending()
+{
+    if (hasPendingReparent)
+    {
+        hasPendingReparent = false;
+        if (pendingDragSource &&
+            pendingDragSource != pendingDragTarget &&
+            pendingDragSource->GetParent() != pendingDragTarget &&
+            !pendingDragTarget->IsDescendantOf(pendingDragSource))
+        {
+            pendingDragSource->SetParent(pendingDragTarget);
+            if (pendingDragTarget != nullptr)
+            {
+                // Принудительно открываем ветку нового родителя в памяти ImGui
+                ImGui::TreeNodeSetOpen(ImGui::GetID((void*)pendingDragTarget), true);
+            }
+        }
+        pendingDragSource = nullptr;
+        pendingDragTarget = nullptr;
+    }
+}
+
+
+void SceneExplorer::OpenPending(Entity* entity)
+{
+    if (pendingOpenEntity == entity)
+    {
+        ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+        pendingOpenEntity = nullptr;
+    }
+}
+
+
+void SceneExplorer::EmptyParentPicking()
+{
+    if (pickingParentFor != nullptr)
+    {
+        // Если нажали ЛКМ по пустому пространству внутри Scene Explorer -> ставим gameScene или nullptr
+        if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsWindowHovered() && !ImGui::IsAnyItemHovered())
+        {
+            Entity* newParent = showHiddenEntities ? nullptr : entityStorage->gameScene;
+            if (pickingParentFor != newParent && (!newParent || !newParent->IsDescendantOf(pickingParentFor)))
+            {
+                pickingParentFor->SetParent(newParent);
+            }
+            pickingParentFor = nullptr;
+        }
+        // Если нажали ЛКМ где-то за пределами окна Scene Explorer -> отменяем выбор
+        // (игнорируем самый первый кадр клика по самой кнопке Parent в Inspector через !ImGui::IsAnyItemActive())
+        else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsWindowHovered() && !ImGui::IsAnyItemActive())
+        {
+            pickingParentFor = nullptr;
+        }
     }
 }

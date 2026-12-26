@@ -7,6 +7,12 @@
 class Inspector : public EditorUI
 {
 public:
-    void Initialize() override;
+    void Initialize(Entity* PickingParentFor);
     void Update(Entity* selectedEntity);
+
+private:
+    Entity* pickingParentFor;
+
+private:
+    void DrawParentField(Entity* selectedEntity);
 };

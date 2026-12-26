@@ -88,10 +88,8 @@ void DragController::DragByPivot()
 void DragController::ProcessSave()
 {
 	if (input::IsKeyDown(VK_LCONTROL) && input::IsKeyDown(VK_LSHIFT) && input::IsKeyPressed('S')) {
-		for (Entity* entity : entityStorage->entities) {
-			if (entity->GetParent() == nullptr) {
-				entityStorage->SaveEntityToFile(entity, entity->name);
-			}
+		for (Entity* entity : entityStorage->gameScene->GetChildren()) {
+			entityStorage->SaveEntityToFile(entity, entity->name);
 		}
 	}
 }

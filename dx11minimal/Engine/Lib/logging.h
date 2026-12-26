@@ -5,5 +5,6 @@
 
 void Log(const char*);
 void Log(const std::string&);
+void Log(const bool);
 
 #endif

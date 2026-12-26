@@ -11,3 +11,9 @@ void Log(const std::string& message)
 {
 	OutputDebugStringA(message.c_str());
 }
+
+void Log(const bool flag)
+{
+	OutputDebugStringA(flag ? "True" : "False");
+	OutputDebugStringA("\n");
+}

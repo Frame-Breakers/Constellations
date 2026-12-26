@@ -40,6 +40,8 @@ private:
 
 	SceneExplorer sceneExplorer;
 	Inspector inspector;
+
+	Entity* pickingParentFor;
 };
 
 #endif

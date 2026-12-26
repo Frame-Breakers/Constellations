@@ -5,14 +5,16 @@ using namespace std;
 
 void EditorClass::Initialize()
 {
+	pickingParentFor = nullptr;
+
 	viewportRect = EditorViewportRect();
 	sceneSRV = nullptr;
 
 	editCameraController = Singleton::GetInstance<EditCameraController>();
 	dragController = Singleton::GetInstance<DragController>();
 
-	sceneExplorer.Initialize();
-	inspector.Initialize();
+	sceneExplorer.Initialize(pickingParentFor);
+	inspector.Initialize(pickingParentFor);
 }
 
 

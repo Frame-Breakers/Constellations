@@ -72,17 +72,38 @@ int Entity::GetId() {
 
 
 void Entity::SetParent(Entity* newParent) {
+	if (parent == newParent) return;
+
+	if (parent != nullptr) {
+		parent->RemoveChild(this);
+	}
+
 	if (newParent != nullptr) {
 		newParent->AddChild(this);
 	}
-	else if (parent != nullptr) {
-		parent->RemoveChild(this);
+	else {
+		parent = nullptr;
 	}
 }
 
 
 Entity* Entity::GetParent() {
 	return parent;
+}
+
+
+bool Entity::IsDescendantOf(Entity* otherEntity) {
+	if (!parent || !otherEntity)
+		return false;
+
+	Entity* curr = parent;
+	while (curr != nullptr)
+	{
+		if (curr == otherEntity)
+			return true;
+		curr = curr->GetParent();
+	}
+	return false;
 }
 
 

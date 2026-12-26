@@ -174,6 +174,7 @@ public:
 
 	void SetParent(Entity*);
 	Entity* GetParent();
+	bool IsDescendantOf(Entity*);
 
 	void AddChild(Entity*);
 	void RemoveChild(Entity*);

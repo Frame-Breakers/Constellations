@@ -173,6 +173,8 @@ void EntityStorage::Initialize()
 {
     serializer::Initialize();
     deserializer::Initialize();
+
+    gameScene = CreateEntity("_gameScene");
 }
 
 
@@ -314,7 +316,7 @@ void EntityStorage::SaveEntityToFile(Entity* entity, const string& filename) {
     }
 }
 
-Entity* EntityStorage::LoadEntityFromFile(const string& filename) {
+Entity* EntityStorage::LoadEntityFromFile(const string& filename, Entity* parent) {
     string fullPath = string(SAVE_DIRECTORY) + filename + EXTENSION;
 
     try {
@@ -338,7 +340,7 @@ Entity* EntityStorage::LoadEntityFromFile(const string& filename) {
             return nullptr;
         }
 
-        Entity* entity = CreateEntity();
+        Entity* entity = CreateEntity("Unnamed", parent);
         DeserializeEntity(entity, j, this);
 
         Log(("Entity loaded from: " + fullPath + "\n").c_str());

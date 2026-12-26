@@ -22,6 +22,7 @@ class EntityStorage : public ISingleton
 {
 public:
 	std::vector<Entity*> entities;
+	Entity* gameScene;
 
 private:
 	struct ComponentEntityCache
@@ -50,7 +51,7 @@ public:
 	}
 
 	void SaveEntityToFile(Entity* entity, const std::string& filename);
-	Entity* LoadEntityFromFile(const std::string& filename);
+	Entity* LoadEntityFromFile(const std::string& filename, Entity* parent = nullptr);
 
 	void Initialize() override;
 	void Shutdown();
