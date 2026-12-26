@@ -50,7 +50,6 @@ public:
 
 public:
 	LevelManagerClass();
-	LevelManagerClass(const LevelManagerClass&);
 	~LevelManagerClass();
 
 	void InitWindow();

@@ -336,6 +336,30 @@ int Textures::ProcessCreating(int index, tType type, tFormat format, XMFLOAT2 si
 }
 
 
+void Textures::ReleaseTexture(int index)
+{
+	if (index != mainRTIndex && Texture[index].pTexture)
+	{
+		Texture[index].pTexture->Release();
+		Texture[index].pTexture = nullptr;
+	}
+	if (Texture[index].TextureResView) { Texture[index].TextureResView->Release(); Texture[index].TextureResView = nullptr; }
+	if (Texture[index].UnorderedAccessView) { Texture[index].UnorderedAccessView->Release(); Texture[index].UnorderedAccessView = nullptr; }
+	if (Texture[index].pDepth) { Texture[index].pDepth->Release(); Texture[index].pDepth = nullptr; }
+	if (Texture[index].DepthResView) { Texture[index].DepthResView->Release(); Texture[index].DepthResView = nullptr; }
+
+	constexpr int maxMips = sizeof(Texture[index].DepthStencilView) / sizeof(Texture[index].DepthStencilView[0]);
+	for (int m = 0; m < maxMips; m++)
+	{
+		if (Texture[index].DepthStencilView[m]) { Texture[index].DepthStencilView[m]->Release(); Texture[index].DepthStencilView[m] = nullptr; }
+		for (int j = 0; j < 6; j++)
+		{
+			if (Texture[index].RenderTargetView[m][j]) { Texture[index].RenderTargetView[m][j]->Release(); Texture[index].RenderTargetView[m][j] = nullptr; }
+		}
+	}
+}
+
+
 void Textures::UnbindAll()
 {
 	ID3D11ShaderResourceView* const null[128] = { NULL };
@@ -873,7 +897,7 @@ void Audio::Init()
 	hr = pXAudio2->CreateMasteringVoice(&pMasteringVoice);
 	if (FAILED(hr)) { /* Обработка ошибки */ }
 
-	for (int x = 0; x < MAXCHANNELS - 1; x++)
+	/*for (int x = 0; x < MAXCHANNELS - 1; x++)
 	{
 		channel[x] = new BYTE[channelLen * 2 * 2];
 		ZeroMemory(channel[x], channelLen * 2 * 2);
@@ -901,7 +925,7 @@ void Audio::Init()
 	buffer.PlayLength = 0;
 
 	hr = pSourceVoice->SubmitSourceBuffer(&buffer);
-	pSourceVoice->Stop(0, 0);
+	pSourceVoice->Stop(0, 0);*/
 }
 
 
@@ -915,12 +939,12 @@ void Audio::Release() {
 	//activeVoices.clear();
 
 	// Затем освобождаем буферы каналов
-	for (int x = 0; x < MAXCHANNELS; x++) {
+	/*for (int x = 0; x < MAXCHANNELS; x++) {
 		if (channel[x]) {
 			delete[] channel[x];
 			channel[x] = nullptr;
 		}
-	}
+	}*/
 
 	if (pMasteringVoice) {
 		pMasteringVoice->DestroyVoice();
@@ -1750,6 +1774,8 @@ void Shaders::CompilerLog(LPCWSTR source, HRESULT hr, const char* message)
 	{
 		if (pErrorBlob)
 		{
+			pErrorBlob->Release();
+			pErrorBlob = nullptr;
 			Log((char*)pErrorBlob->GetBufferPointer());
 		}
 		else
@@ -2609,6 +2635,7 @@ void Device::Init(HWND hwnd, int width, int height)
 	hr = device->CreateRenderTargetView(Textures::Texture[mainRTIndex].pTexture, NULL, &Textures::Texture[mainRTIndex].RenderTargetView[0][0]);
 
 	Textures::Texture[mainRTIndex].pTexture->Release();
+	Textures::Texture[mainRTIndex].pTexture = nullptr;
 }
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -2709,6 +2736,65 @@ void Dx11Init(HWND hwnd, int width, int height)
 	Textures::Create("SpaceBackground", Textures::tType::flat, Textures::tFormat::u8, XMFLOAT2(width, height), true, false);
 }
 
+void Dx11Resize(int width, int height)
+{
+	if (!swapChain || !device || !context || width <= 0 || height <= 0)
+		return;
+
+	// 1. Отвязываем все текущие таргеты и ресурсы
+	context->OMSetRenderTargets(0, nullptr, nullptr);
+	Textures::UnbindAll();
+
+	// 2. Освобождаем mainRT и все экранные буферы (1..12 + SpaceBackground)
+	Textures::ReleaseTexture(mainRTIndex);
+	for (int i = 1; i <= 12; i++)
+	{
+		Textures::ReleaseTexture(i);
+	}
+	int bgIndex = Textures::TextureName["SpaceBackground"];
+	Textures::ReleaseTexture(bgIndex);
+
+	context->Flush();
+
+	// 3. Меняем размер буферов SwapChain
+	HRESULT hr = swapChain->ResizeBuffers(0, (UINT)width, (UINT)height, DXGI_FORMAT_UNKNOWN, 0);
+	if (FAILED(hr))
+		return;
+
+	// 4. Заново получаем BackBuffer для mainRTIndex
+	ID3D11Texture2D* backBuffer = nullptr;
+	swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (LPVOID*)&backBuffer);
+	device->CreateRenderTargetView(backBuffer, NULL, &Textures::Texture[mainRTIndex].RenderTargetView[0][0]);
+	backBuffer->Release();
+
+	// Обновляем параметры mainRT (включая новый DepthStencilView)
+	Textures::ProcessCreating(mainRTIndex, Textures::tType::flat, Textures::tFormat::u8, XMFLOAT2((float)width, (float)height), false, true, false);
+
+	// 5. Пересоздаем зависимые от разрешения рендер-таргеты
+	Textures::ProcessCreating(1, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2((float)width, (float)height), true, true, false);
+	Textures::ProcessCreating(2, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2((float)width, (float)height), true, true, false);
+
+	Textures::ProcessCreating(3, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2(width / 2.0f, height / 2.0f), false, false, true);
+	Textures::ProcessCreating(4, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2(width / 2.0f, height / 2.0f), true, true, false);
+
+	Textures::ProcessCreating(5, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2(width / 4.0f, height / 4.0f), false, false, true);
+	Textures::ProcessCreating(6, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2(width / 4.0f, height / 4.0f), true, true, false);
+
+	Textures::ProcessCreating(7, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2(width / 8.0f, height / 8.0f), false, false, true);
+	Textures::ProcessCreating(8, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2(width / 8.0f, height / 8.0f), true, true, false);
+
+	Textures::ProcessCreating(9, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2(width / 16.0f, height / 16.0f), false, false, true);
+	Textures::ProcessCreating(10, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2(width / 16.0f, height / 16.0f), true, true, false);
+
+	Textures::ProcessCreating(11, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2((float)width, (float)height), false, false, true);
+	Textures::ProcessCreating(12, Textures::tType::flat, Textures::tFormat::s16, XMFLOAT2((float)width, (float)height), true, true, false);
+
+	Textures::ProcessCreating(bgIndex, Textures::tType::flat, Textures::tFormat::u8, XMFLOAT2((float)width, (float)height), true, false, false);
+
+	// 6. Обновляем Viewport и Scissors
+	Textures::RenderTarget(mainRTIndex, 0);
+}
+
 //////////////////////////////////////////////////////////////////////////////////
 
 void Draw::Clear(color4 color)
@@ -2751,16 +2837,6 @@ void Draw::OutputRenderTextures() {
 	int index = Textures::currentRT;
 	Textures::RenderTarget(mainRTIndex, 0);
 	context->PSSetShaderResources(0, 1, &Textures::Texture[index].TextureResView);
-}
-
-void Draw::elipse(int quadCount, unsigned int instances = 1)//
-{
-	ConstBuf::Update(0, ConstBuf::drawerV);
-	ConstBuf::ConstToVertex(0);
-	ConstBuf::Update(1, ConstBuf::drawerP);
-	ConstBuf::ConstToPixel(1);
-
-	context->DrawInstanced(quadCount * 6, instances, 0, 0);
 }
 
 void Draw::Present()

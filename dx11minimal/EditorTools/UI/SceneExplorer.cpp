@@ -115,7 +115,7 @@ void SceneExplorer::DrawEntityNode(Entity* entity)
     OpenPending(entity);
     bool opened = ImGui::TreeNodeEx((void*)entity, flags, "%s", entity->name.c_str());
 
-    Log(pickingParentFor != nullptr); // TODO: Тут в 3 класса указатели pickingParentFor. Только присваивая значение одному указателю, другой указатель не изменится...
+    //Log(pickingParentFor != nullptr); // TODO: Тут в 3 класса указатели pickingParentFor. Только присваивая значение одному указателю, другой указатель не изменится...
     // Левый клик — выделяем объект
     if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && !ImGui::IsItemToggledOpen())
     {

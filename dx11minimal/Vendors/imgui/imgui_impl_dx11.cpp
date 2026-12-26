@@ -441,7 +441,7 @@ void ImGui_ImplDX11_UpdateTexture(ImTextureData* tex)
 bool    ImGui_ImplDX11_CreateDeviceObjects()
 {
     ImGui_ImplDX11_Data* bd = ImGui_ImplDX11_GetBackendData();
-    if (!bd->pd3dDevice)
+    if (!bd || !bd->pd3dDevice)
         return false;
     ImGui_ImplDX11_InvalidateDeviceObjects();
 
@@ -609,7 +609,7 @@ bool    ImGui_ImplDX11_CreateDeviceObjects()
 void    ImGui_ImplDX11_InvalidateDeviceObjects()
 {
     ImGui_ImplDX11_Data* bd = ImGui_ImplDX11_GetBackendData();
-    if (!bd->pd3dDevice)
+    if (!bd || !bd->pd3dDevice)
         return;
 
     // Destroy all textures

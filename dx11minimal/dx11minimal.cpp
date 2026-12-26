@@ -26,69 +26,46 @@ int currentMonthIndex = -1;
 int currentColorIndex = -1;
 float camDist = 100;//we have this in camera state
 
-bool isBattleActive = false;
-DWORD battleStartTime;
-
 #include "Framework/resource.h"
 #include "LevelManagerClass.h"
 
+LevelManagerClass levelManager;
+
 #ifdef _EDITOR // Connecting imgui for main file
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam); // Declaring a handler
+#define _BORDERED_WINDOW
 #endif
 
-#define MAX_LOADSTRING 100
-//#define _BORDERED_WINDOW
-                            // current instance
-WCHAR szTitle[MAX_LOADSTRING];                  // The title bar text
-WCHAR szWindowClass[MAX_LOADSTRING];            // the main window class name
-
-// Forward declarations of functions included in this code module:
-ATOM                MyRegisterClass(HINSTANCE hInstance);
-BOOL                InitInstance(HINSTANCE, int, WindowClass*);
-LRESULT CALLBACK    WndProc(HWND, UINT, WPARAM, LPARAM);
-INT_PTR CALLBACK    About(HWND, UINT, WPARAM, LPARAM);
+BOOL             InitInstance(HINSTANCE, WindowClass*);
+LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
+INT_PTR CALLBACK About(HWND, UINT, WPARAM, LPARAM);
 
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
-                     _In_opt_ HINSTANCE hPrevInstance,
-                     _In_ LPWSTR    lpCmdLine,
-                     _In_ int       nCmdShow)
+    _In_opt_ HINSTANCE hPrevInstance,
+    _In_ LPWSTR    lpCmdLine,
+    _In_ int       nCmdShow)
 {
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
-
-    // TODO: Place code here.
+    UNREFERENCED_PARAMETER(nCmdShow);
 
     HRESULT hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, &d2dFactory);
-    if (FAILED(hr)) {
-#ifdef _DEBUG
-#ifdef _WIN64
-        MessageBox(NULL, L"Failed to create D2D factory", L"Error", MB_OK);
-#else
-        MessageBox(NULL, "Failed to create D2D factory", "Error", MB_OK);
-#endif
-#else
-        MessageBox(NULL, L"Failed to create D2D factory", L"Error", MB_OK);
-#endif
-
+    if (FAILED(hr))
+    {
+        MessageBoxW(NULL, L"Failed to create D2D factory", L"Error", MB_OK | MB_ICONERROR);
         return -1;
     }
-    // Initialize global strings
-    LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
-    LoadStringW(hInstance, IDC_DX11MINIMAL, szWindowClass, MAX_LOADSTRING);
-    MyRegisterClass(hInstance);
 
-    LevelManagerClass levelManager = LevelManagerClass();
+    levelManager = LevelManagerClass();
     levelManager.InitWindow();
 
     // Perform application initialization:
-    if (!InitInstance (hInstance, nCmdShow, levelManager.window))
+    if (!InitInstance(hInstance, levelManager.window))
     {
         return FALSE;
     }
 
     levelManager.Initialize();
-    
-    HACCEL hAccelTable = LoadAccelerators(hInstance, MAKEINTRESOURCE(IDC_DX11MINIMAL));
 
     MSG msg = { 0 };
 
@@ -138,97 +115,71 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 
 
-//
-//  FUNCTION: MyRegisterClass()
-//
-//  PURPOSE: Registers the window class.
-//
-ATOM MyRegisterClass(HINSTANCE hInstance)
-{
-    WNDCLASSEXW wcex;
-
-    wcex.cbSize = sizeof(WNDCLASSEX);
-
-    wcex.style          = CS_HREDRAW | CS_VREDRAW;
-    wcex.lpfnWndProc    = WndProc;
-    wcex.cbClsExtra     = 0;
-    wcex.cbWndExtra     = 0;
-    wcex.hInstance      = hInstance;
-    wcex.hIcon          = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_DX11MINIMAL));
-    wcex.hCursor        = LoadCursor(nullptr, IDC_ARROW);
-    wcex.hbrBackground  = (HBRUSH)(COLOR_WINDOW+1);
-    wcex.lpszMenuName   = MAKEINTRESOURCEW(IDC_DX11MINIMAL);
-    wcex.lpszClassName  = szWindowClass;
-    wcex.hIconSm        = LoadIcon(wcex.hInstance, MAKEINTRESOURCE(IDI_SMALL));
-
-    return RegisterClassExW(&wcex);
-}
-
-//
-//   FUNCTION: InitInstance(HINSTANCE, int)
-//
-//   PURPOSE: Saves instance handle and creates main window
-//
-//   COMMENTS:
-//
-//        In this function, we save the instance handle in a global variable and
-//        create and display the main program window.
-//
-BOOL InitInstance(HINSTANCE hInstance, int nCmdShow, WindowClass* window)
+BOOL InitInstance(HINSTANCE hInstance, WindowClass* window)
 {
     hInst = hInstance;
 
-    SetProcessDPIAware();
-
-    auto width = GetSystemMetrics(SM_CXSCREEN);
-    auto height = GetSystemMetrics(SM_CYSCREEN);
+    // Корректное масштабирование для мониторов с высоким DPI
+    if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
+    {
+        SetProcessDPIAware();
+    }
 
     HBRUSH brush = CreateSolidBrush(RGB(0, 0, 0));
 
+    WNDCLASSEXW wcex = {};
+    wcex.cbSize = sizeof(WNDCLASSEXW);
+    wcex.lpfnWndProc = WndProc;
+    wcex.hInstance = hInst;
+    wcex.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_DX11MINIMAL));
+    wcex.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_SMALL));
+    wcex.hCursor = LoadCursor(NULL, IDC_ARROW);
+    wcex.hbrBackground = brush;
+    wcex.lpszClassName = L"EngineWindowClass";
+
 #ifdef _BORDERED_WINDOW
+    wcex.style = CS_CLASSDC;
+    RegisterClassExW(&wcex);
 
-#ifdef _DEBUG
-#ifdef _WIN64
-    WNDCLASSEX wcex = { sizeof(WNDCLASSEX), CS_CLASSDC, WndProc, 0,0, hInst, NULL, LoadCursor(NULL, IDC_ARROW), brush, NULL, L"fx", NULL };
-#else
-    WNDCLASSEX wcex = { sizeof(WNDCLASSEX), CS_CLASSDC, WndProc, 0,0, hInst, NULL, LoadCursor(NULL, IDC_ARROW), brush, NULL, "fx", NULL };
-#endif
-#else
-    WNDCLASSEX wcex = { sizeof(WNDCLASSEX), CS_CLASSDC, WndProc, 0,0, hInst, NULL, LoadCursor(NULL, IDC_ARROW), brush, NULL, L"fx", NULL };
-#endif
-    RegisterClassEx(&wcex);
-#ifdef _DEBUG
-#ifdef _WIN64
-    window->hWnd = CreateWindow(L"fx", L"fx", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 0, 0, width, height, NULL, NULL, hInst, NULL);
-#else
-    window->hWnd = CreateWindow("fx", "fx", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 0, 0, width, height, NULL, NULL, hInst, NULL);
-#endif
-#else
-    window->hWnd = CreateWindow(L"fx", L"fx", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 0, 0, width, height, NULL, NULL, hInst, NULL);
-#endif
+    int width = GetSystemMetrics(SM_CXSCREEN);
+    int height = GetSystemMetrics(SM_CYSCREEN);
 
-#else
+    // Размер окна в обычном (неразвернутом) режиме — 80% от экрана
+    int normalW = (int)(width * 0.8f);
+    int normalH = (int)(height * 0.8f);
+    int posX = (width - normalW) / 2;
+    int posY = (height - normalH) / 2;
 
-#ifdef _DEBUG
-#ifdef _WIN64
-    WNDCLASSEX wcex = { sizeof(WNDCLASSEX), CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS, WndProc, 0,0, hInst, NULL, LoadCursor(NULL, IDC_ARROW), brush, NULL, L"fx", NULL };
+    window->hWnd = CreateWindowW(
+        L"EngineWindowClass", L"Engine",
+        WS_OVERLAPPEDWINDOW | WS_VISIBLE | WS_MAXIMIZE,
+        posX, posY, normalW, normalH,
+        NULL, NULL, hInst, NULL
+    );
 #else
-    WNDCLASSEX wcex = { sizeof(WNDCLASSEX), CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS, WndProc, 0,0, hInst, NULL, LoadCursor(NULL, IDC_ARROW), brush, NULL, "fx", NULL };
-#endif
-#else
-    WNDCLASSEX wcex = { sizeof(WNDCLASSEX), CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS, WndProc, 0,0, hInst, NULL, LoadCursor(NULL, IDC_ARROW), brush, NULL, L"fx", NULL };
-#endif
-    RegisterClassEx(&wcex);
-#ifdef _DEBUG
-#ifdef _WIN64
-    window->hWnd = CreateWindow(L"fx", L"fx", WS_POPUP | WS_VISIBLE | WS_MAXIMIZE, 0, 0, width, height, NULL, NULL, hInst, NULL);
-#else
-    window->hWnd = CreateWindow("fx", "fx", WS_POPUP | WS_VISIBLE | WS_MAXIMIZE, 0, 0, width, height, NULL, NULL, hInst, NULL);
-#endif
-#else
-    window->hWnd = CreateWindow(L"fx", L"fx", WS_POPUP | WS_VISIBLE | WS_MAXIMIZE, 0, 0, width, height, NULL, NULL, hInst, NULL);
-#endif
+    wcex.style = CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
+    RegisterClassExW(&wcex);
 
+    // Определяем монитор, на котором сейчас находится курсор
+    POINT cursorPos;
+    GetCursorPos(&cursorPos);
+    HMONITOR hMonitor = MonitorFromPoint(cursorPos, MONITOR_DEFAULTTOPRIMARY);
+
+    MONITORINFO mi = { sizeof(MONITORINFO) };
+    GetMonitorInfoW(hMonitor, &mi);
+
+    int x = mi.rcMonitor.left;
+    int y = mi.rcMonitor.top;
+    int width = mi.rcMonitor.right - mi.rcMonitor.left;
+    int height = mi.rcMonitor.bottom - mi.rcMonitor.top;
+
+    // Чистый WS_POPUP без WS_MAXIMIZE перекрывает весь монитор вместе с панелью задач
+    window->hWnd = CreateWindowW(
+        L"EngineWindowClass", L"Engine",
+        WS_POPUP | WS_VISIBLE,
+        x, y, width, height,
+        NULL, NULL, hInst, NULL
+    );
 #endif
 
     if (!window->hWnd) return FALSE;
@@ -240,6 +191,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow, WindowClass* window)
 
     return TRUE;
 }
+
 //
 //  FUNCTION: WndProc(HWND, UINT, WPARAM, LPARAM)
 //
@@ -289,6 +241,25 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         }
         break;
     }
+#ifdef _EDITOR
+    case WM_SIZE:
+    {
+        if (wParam != SIZE_MINIMIZED)
+        {
+            UINT newWidth = LOWORD(lParam);
+            UINT newHeight = HIWORD(lParam);
+
+            if (newWidth > 0 && newHeight > 0)
+            {
+                ImGui_ImplDX11_InvalidateDeviceObjects();
+                levelManager.window->UpdateWindow((int)newWidth, (int)newHeight);
+                Dx11Resize((int)newWidth, (int)newHeight);
+                ImGui_ImplDX11_CreateDeviceObjects();
+            }
+        }
+        break;
+    }
+#endif
     case WM_PAINT:
     {
         PAINTSTRUCT ps;

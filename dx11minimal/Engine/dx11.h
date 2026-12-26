@@ -162,6 +162,8 @@ namespace Textures
 
 	int ProcessCreating(int, tType, tFormat, XMFLOAT2, bool, bool, bool);
 
+	void ReleaseTexture(int index);
+
 	void UnbindAll();
 	void SetViewport(int, byte); // there's kinda byte redefinition error, but the build works. idk if it'll cause problems if the future
 	void CopyColor(int source, int destination);
@@ -612,7 +614,7 @@ void InitD2D(HWND);
 
 namespace Device
 {
-#define DirectXDebugMode false
+#define DirectXDebugMode false // TODO: При активации флага возникает реально много ошибок, надо будет разобраться с этим
 
 	extern D3D_DRIVER_TYPE	driverType;
 
@@ -631,6 +633,7 @@ namespace InputAssembler
 
 
 void Dx11Init(HWND, int, int);
+void Dx11Resize(int width, int height);
 
 
 struct color4 {
@@ -648,7 +651,6 @@ namespace Draw
 	void Drawer(int);
 	void SwitchRenderTextures();
 	void OutputRenderTextures();
-	void elipse(int, unsigned int);
 	void Present();
 }
 

@@ -20,6 +20,7 @@ public:
 	~WindowClass();
 
 	void InitWindow();
+	void UpdateWindow(int newWidth, int newHeight);
 	bool IsActive();
 	bool IsFocused();
 

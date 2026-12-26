@@ -132,6 +132,9 @@ void EditCameraController::ProcessRotation()
 
 		mouse->absolutePos = mouseAbsPos;
 		mouse->pos = mousePos;
-		SetCursorPos(mouseAbsPos.x, mouseAbsPos.y);
+
+		POINT screenPos = { (LONG)mouseAbsPos.x, (LONG)mouseAbsPos.y };
+		ClientToScreen(window->hWnd, &screenPos);
+		SetCursorPos(screenPos.x, screenPos.y);
 	}
 }

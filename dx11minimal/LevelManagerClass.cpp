@@ -18,10 +18,6 @@ LevelManagerClass::LevelManagerClass()
 	m_MessageTimer = 0.0f;
 }
 
-LevelManagerClass::LevelManagerClass(const LevelManagerClass& other)
-{
-}
-
 
 LevelManagerClass::~LevelManagerClass()
 {

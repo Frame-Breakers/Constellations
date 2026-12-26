@@ -28,6 +28,15 @@ void WindowClass::InitWindow()
 }
 
 
+void WindowClass::UpdateWindow(int newWidth, int newHeight)
+{
+	width = newWidth;
+	height = newHeight;
+	aspect = float(height) / float(width);
+	iaspect = float(width) / float(height);
+}
+
+
 bool WindowClass::IsActive()
 {
 	return GetActiveWindow() == hWnd;
