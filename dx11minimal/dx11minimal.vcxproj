@@ -301,6 +301,7 @@
     <ClInclude Include="EditorTools\UI\editorUI.h" />
     <ClInclude Include="EditorTools\UI\Inspector.h" />
     <ClInclude Include="EditorTools\UI\SceneExplorer.h" />
+    <ClInclude Include="EditorTools\UndoManager.h" />
     <ClInclude Include="Engine\DebugTools\LinkRadiusDrawSystem.h" />
     <ClInclude Include="Engine\DebugTools\WayDrawSystem.h" />
     <ClInclude Include="Engine\DebugTools\PivotDrawSystem.h" />
@@ -1293,6 +1294,7 @@
     <ClCompile Include="EditorTools\UI\enumRegister.cpp" />
     <ClCompile Include="EditorTools\UI\Inspector.cpp" />
     <ClCompile Include="EditorTools\UI\SceneExplorer.cpp" />
+    <ClCompile Include="EditorTools\UndoManager.cpp" />
     <ClCompile Include="Engine\DebugTools\LinkRadiusDrawSystem.cpp" />
     <ClCompile Include="Engine\DebugTools\WayDrawSystem.cpp" />
     <ClCompile Include="Engine\DebugTools\PivotDrawSystem.cpp" />

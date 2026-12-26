@@ -14,6 +14,8 @@
 #include "../Lib/timer.h"
 #include "../Lib/isingleton.h"
 
+#include <nlohmann/json.hpp>
+
 
 ////////////////////////////////////////////////////////////////////////////////
 // Class name: EntityStorage
@@ -52,6 +54,9 @@ public:
 
 	void SaveEntityToFile(Entity* entity, const std::string& filename);
 	Entity* LoadEntityFromFile(const std::string& filename, Entity* parent = nullptr);
+
+	nlohmann::json SerializeEntity(Entity* entity);
+	void DeserializeEntity(Entity* entity, const nlohmann::json& j);
 
 	void Initialize() override;
 	void Shutdown();

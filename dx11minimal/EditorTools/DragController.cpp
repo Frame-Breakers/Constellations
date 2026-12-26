@@ -20,6 +20,7 @@ void DragController::Initialize()
 	mouse = Singleton::GetInstance<MouseClass>();
 	collisionManager = Singleton::GetInstance<CollisionManagerClass>();
 	entityStorage = Singleton::GetInstance<EntityStorage>();
+    undoManager = Singleton::GetInstance<UndoManager>();
 }
 
 

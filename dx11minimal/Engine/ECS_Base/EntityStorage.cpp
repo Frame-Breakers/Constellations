@@ -13,8 +13,6 @@
 #include "../../Vendors/rapidjson-1.1.0/include/rapidjson/stringbuffer.h"
 #include "../../Vendors/rapidjson-1.1.0/include/rapidjson/prettywriter.h"
 
-#include <nlohmann/json.hpp>
-
 #include "../Lib/class_name.h"
 #include "../Lib/serializer.h"
 #include "../Lib/logging.h"
@@ -58,7 +56,7 @@ static void DeserializeComponent(T* component, const json& j) {
     from_json(j, *component);
 }
 
-static json SerializeEntity(Entity* entity) {
+json EntityStorage::SerializeEntity(Entity* entity) {
     json obj;
 
     obj["name"] = entity->name;
@@ -97,7 +95,7 @@ static json SerializeEntity(Entity* entity) {
     return obj;
 }
 
-static void DeserializeEntity(Entity* entity, const json& j, EntityStorage* storage) {
+void EntityStorage::DeserializeEntity(Entity* entity, const json& j) {
     if (!j.is_object()) return;
 
     // Базовые свойства
@@ -144,8 +142,8 @@ static void DeserializeEntity(Entity* entity, const json& j, EntityStorage* stor
         const auto& childrenArray = j["children"];
 
         for (const auto& childJson : childrenArray) {
-            Entity* child = storage->CreateEntity("Child", entity);
-            DeserializeEntity(child, childJson, storage);
+            Entity* child = CreateEntity("Child", entity);
+            DeserializeEntity(child, childJson);
         }
     }
 }
@@ -343,7 +341,7 @@ Entity* EntityStorage::LoadEntityFromFile(const string& filename, Entity* parent
         }
 
         Entity* entity = CreateEntity("Unnamed", parent);
-        DeserializeEntity(entity, j, this);
+        DeserializeEntity(entity, j);
 
         Log(("Entity loaded from: " + fullPath + "\n").c_str());
         return entity;

@@ -107,6 +107,9 @@
     <ClCompile Include="Vendors\imgui\imgui_widgets.cpp" />
     <ClCompile Include="Vendors\imgui\imgui_demo.cpp" />
     <ClCompile Include="EditorTools\UI\Inspector.cpp" />
+    <ClCompile Include="EditorTools\UI\enumRegister.cpp" />
+    <ClCompile Include="Vendors\imguizmo\ImGuizmo.cpp" />
+    <ClCompile Include="EditorTools\UndoManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LevelManagerClass.h">
@@ -285,6 +288,9 @@
     <ClInclude Include="EditorTools\UI\editorUI.h" />
     <ClInclude Include="EditorTools\UI\Inspector.h" />
     <ClInclude Include="EditorTools\editorGlobals.h" />
+    <ClInclude Include="EditorTools\UI\enumRegister.h" />
+    <ClInclude Include="Vendors\imguizmo\ImGuizmo.h" />
+    <ClInclude Include="EditorTools\UndoManager.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Resourses\Images\dx11minimal.ico">

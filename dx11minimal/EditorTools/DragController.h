@@ -8,6 +8,7 @@
 #include "../Engine/Physic/Collision/CollisionManagerClass.h"
 #include "../Engine/ECS_Base/entityStorage.h"
 
+#include "UndoManager.h"
 #include "editorGlobals.h"
 
 
@@ -27,6 +28,7 @@ private:
 	MouseClass* mouse;
 	CollisionManagerClass* collisionManager;
 	EntityStorage* entityStorage;
+	UndoManager* undoManager;
 
 	Entity* dragEntity;
 	Transform* dragTransform;
