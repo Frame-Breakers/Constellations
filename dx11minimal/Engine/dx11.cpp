@@ -1774,9 +1774,9 @@ void Shaders::CompilerLog(LPCWSTR source, HRESULT hr, const char* message)
 	{
 		if (pErrorBlob)
 		{
+			Log((char*)pErrorBlob->GetBufferPointer());
 			pErrorBlob->Release();
 			pErrorBlob = nullptr;
-			Log((char*)pErrorBlob->GetBufferPointer());
 		}
 		else
 		{
