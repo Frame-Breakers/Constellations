@@ -99,6 +99,17 @@ void DragController::DrawGizmo(const EditorViewportRect& viewportRect)
     XMFLOAT4X4 modelMat;
     XMStoreFloat4x4(&modelMat, worldMat);
 
+    // Отслеживаем начало и конец перетаскивания стрелок гизмо
+    static bool wasUsingGizmo = false;
+    bool isUsingNow = ImGuizmo::IsUsing();
+
+    if (isUsingNow && !wasUsingGizmo)
+        undoManager->BeginContinuousEdit();
+    else if (!isUsingNow && wasUsingGizmo)
+        undoManager->EndContinuousEdit();
+
+    wasUsingGizmo = isUsingNow;
+
     // 3. Отрисовка и интерактив гизмо
     if (ImGuizmo::Manipulate(
         (float*)&viewMat,
@@ -147,6 +158,10 @@ void DragController::ProcessSelectionAndPivotDrag()
     if ((mouse->IsLButtonClicked() || mouse->IsLButtonReleased()) &&
         (ImGui::GetIO().WantCaptureMouse || ImGuizmo::IsOver() || ImGuizmo::IsUsing()))
     {
+        if (dragEntity != nullptr)
+        {
+            undoManager->EndContinuousEdit();
+        }
         dragEntity = nullptr;
         dragTransform = nullptr;
         return;
@@ -178,10 +193,16 @@ void DragController::ProcessSelectionAndPivotDrag()
             dragTransform = ancestor.second;
             dragDistance = (result.position - camera->position).magnitude();
             dragOffset = dragTransform->position - result.position;
+
+            undoManager->BeginContinuousEdit();
         }
     }
     else if (mouse->IsLButtonReleased())
     {
+        if (dragEntity != nullptr)
+        {
+            undoManager->EndContinuousEdit();
+        }
         dragEntity = nullptr;
         dragTransform = nullptr;
     }

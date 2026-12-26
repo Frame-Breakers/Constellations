@@ -8,6 +8,7 @@ using namespace std;
 void SceneExplorer::Initialize()
 {
     entityStorage = Singleton::GetInstance<EntityStorage>();
+    undoManager = Singleton::GetInstance<UndoManager>();
 
     pendingDragSource = nullptr;
     pendingDragTarget = nullptr;
@@ -65,6 +66,7 @@ void SceneExplorer::Update()
     {
         if (ImGui::MenuItem("Add entity"))
         {
+            undoManager->RecordSnapshot();
             Entity* parent = showHiddenEntities ? nullptr : entityStorage->gameScene;
             Entity* newEntity = entityStorage->CreateEntity("Unnamed", parent);
             selectedEntity = newEntity; // сразу выделяем созданный объект
@@ -112,6 +114,7 @@ void SceneExplorer::DrawEntityNode(Entity* entity)
             // Мы в режиме выбора родителя: назначаем родителя, но НЕ меняем selectedEntity!
             if (entity != pickingParentFor && !entity->IsDescendantOf(pickingParentFor))
             {
+                undoManager->RecordSnapshot();
                 pickingParentFor->SetParent(entity);
                 pendingOpenEntity = entity;
             }
@@ -131,6 +134,7 @@ void SceneExplorer::DrawEntityNode(Entity* entity)
 
         if (ImGui::MenuItem("Add child"))
         {
+            undoManager->RecordSnapshot();
             Entity* newEntity = entityStorage->CreateEntity("Unnamed", entity);
             selectedEntity = newEntity;
             // Раскрываем родительский узел, чтобы сразу увидеть созданного ребенка
@@ -139,6 +143,7 @@ void SceneExplorer::DrawEntityNode(Entity* entity)
 
         if (ImGui::MenuItem("Delete", "Del"))
         {
+            undoManager->RecordSnapshot();
             if (selectedEntity == entity)
                 selectedEntity = nullptr;
             entity->Destroy();
@@ -221,6 +226,7 @@ void SceneExplorer::ReparentPending()
             pendingDragSource->GetParent() != pendingDragTarget &&
             !pendingDragTarget->IsDescendantOf(pendingDragSource))
         {
+            undoManager->RecordSnapshot();
             pendingDragSource->SetParent(pendingDragTarget);
             if (pendingDragTarget != nullptr)
             {
@@ -254,6 +260,7 @@ void SceneExplorer::EmptyParentPicking()
             Entity* newParent = showHiddenEntities ? nullptr : entityStorage->gameScene;
             if (pickingParentFor != newParent && (!newParent || !newParent->IsDescendantOf(pickingParentFor)))
             {
+                undoManager->RecordSnapshot();
                 pickingParentFor->SetParent(newParent);
             }
             pickingParentFor = nullptr;
@@ -282,6 +289,7 @@ void SceneExplorer::DeleteKey()
         !ImGui::GetIO().WantTextInput &&
         ImGui::IsKeyPressed(ImGuiKey_Delete, false))
     {
+        undoManager->RecordSnapshot();
         selectedEntity->Destroy();
         selectedEntity = nullptr;
     }

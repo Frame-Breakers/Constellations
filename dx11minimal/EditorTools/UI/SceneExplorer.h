@@ -3,6 +3,7 @@
 
 #include "editorUI.h"
 #include "../../Engine/ECS_Base/entityStorage.h"
+#include "../UndoManager.h"
 
 
 class SceneExplorer : public EditorUI
@@ -13,6 +14,7 @@ public:
 
 private:
     EntityStorage* entityStorage;
+    UndoManager* undoManager;
 
     Entity* pendingDragSource;
     Entity* pendingDragTarget;

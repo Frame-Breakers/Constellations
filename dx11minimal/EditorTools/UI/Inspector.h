@@ -2,6 +2,7 @@
 
 #include "editorUI.h"
 #include "../../Engine/ECS_Base/entityStorage.h"
+#include "../UndoManager.h"
 
 
 class Inspector : public EditorUI
@@ -12,6 +13,7 @@ public:
 
 private:
     EntityStorage* entityStorage;
+    UndoManager* undoManager;
 
 private:
     void DrawParentField(Entity* selectedEntity);

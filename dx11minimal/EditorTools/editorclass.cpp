@@ -9,6 +9,8 @@ void EditorClass::Initialize()
 	viewportRect = EditorViewportRect();
 	sceneSRV = nullptr;
 
+	undoManager = Singleton::GetInstance<UndoManager>();
+
 	editCameraController = Singleton::GetInstance<EditCameraController>();
 	dragController = Singleton::GetInstance<DragController>();
 
@@ -84,6 +86,8 @@ void EditorClass::Update()
 		editCameraController->Update();
 	}
 	dragController->Update(viewportRect);
+
+	undoManager->UpdateHotkeys();
 
 	sceneExplorer.Update();
 	inspector.Update();

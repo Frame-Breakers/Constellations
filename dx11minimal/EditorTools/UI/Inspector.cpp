@@ -63,11 +63,11 @@ static void EulerDegToMatrixJson(const XMFLOAT3& deg, json& mJson)
 }
 
 // Предварительное объявление для рекурсии (объект <-> массив)
-static bool DrawJsonFields(json& j);
-static bool DrawJsonValue(const char* label, json& val);
+static bool DrawJsonFields(json& j, UndoManager* undoManager);
+static bool DrawJsonValue(const char* label, json& val, UndoManager* undoManager);
 
 // Отрисовка массива с возможностью добавления и удаления элементов
-static bool DrawJsonArray(const char* label, json& arr)
+static bool DrawJsonArray(const char* label, json& arr, UndoManager* undoManager)
 {
     bool modified = false;
 
@@ -100,7 +100,7 @@ static bool DrawJsonArray(const char* label, json& arr)
             ImGui::SameLine();
 
             std::string itemLabel = "[" + std::to_string(i) + "]";
-            if (DrawJsonValue(itemLabel.c_str(), arr[i]))
+            if (DrawJsonValue(itemLabel.c_str(), arr[i], undoManager))
             {
                 modified = true;
             }
@@ -122,7 +122,7 @@ static bool DrawJsonArray(const char* label, json& arr)
 }
 
 // Отрисовка одного произвольного JSON-значения (примитив, вектор, матрица, структура или массив)
-static bool DrawJsonValue(const char* label, json& val)
+static bool DrawJsonValue(const char* label, json& val, UndoManager* undoManager)
 {
     bool modified = false;
 
@@ -216,7 +216,7 @@ static bool DrawJsonValue(const char* label, json& val)
         }
         else
         {
-            if (DrawJsonArray(label, val)) modified = true;
+            if (DrawJsonArray(label, val, undoManager)) modified = true;
         }
     }
     else if (val.is_object())
@@ -253,22 +253,32 @@ static bool DrawJsonValue(const char* label, json& val)
         {
             if (ImGui::TreeNode(label))
             {
-                if (DrawJsonFields(val)) modified = true;
+                if (DrawJsonFields(val, undoManager)) modified = true;
                 ImGui::TreePop();
             }
         }
     }
 
+    // Фиксируем начало и конец изменения любого поля компонента (слайдеры, цвета, текст, чекбоксы)
+    if (ImGui::IsItemActivated())
+    {
+        undoManager->BeginContinuousEdit();
+    }
+    if (ImGui::IsItemDeactivatedAfterEdit())
+    {
+        undoManager->EndContinuousEdit();
+    }
+
     return modified;
 }
 
-static bool DrawJsonFields(json& j)
+static bool DrawJsonFields(json& j, UndoManager* undoManager)
 {
     bool modified = false;
     for (auto& [key, val] : j.items())
     {
         if (key == "type" || key == "active") continue;
-        if (DrawJsonValue(key.c_str(), val))
+        if (DrawJsonValue(key.c_str(), val, undoManager))
         {
             modified = true;
         }
@@ -280,6 +290,7 @@ static bool DrawJsonFields(json& j)
 void Inspector::Initialize()
 {
     entityStorage = Singleton::GetInstance<EntityStorage>();
+    undoManager = Singleton::GetInstance<UndoManager>();
 }
 
 
@@ -298,6 +309,7 @@ void Inspector::Update()
 	bool isLocalActive = selectedEntity->IsLocalActive();
 	if (ImGui::Checkbox("##Active", &isLocalActive))
 	{
+        undoManager->RecordSnapshot();
 		selectedEntity->SetActive(isLocalActive);
 	}
 	ImGui::SameLine();
@@ -312,6 +324,9 @@ void Inspector::Update()
 	{
 		selectedEntity->name = nameBuffer;
 	}
+    // Фиксируем изменение имени только после завершения ввода текста
+    if (ImGui::IsItemActivated()) undoManager->BeginContinuousEdit();
+    if (ImGui::IsItemDeactivatedAfterEdit()) undoManager->EndContinuousEdit();
 
 	// Если объект активен локально, но выключен из-за родителя — подсказываем об этом
 	if (isLocalActive && !selectedEntity->IsActive())
@@ -327,6 +342,8 @@ void Inspector::Update()
 	{
 		selectedEntity->SetTimeScale(localTimeScale);
 	}
+    if (ImGui::IsItemActivated()) undoManager->BeginContinuousEdit();
+    if (ImGui::IsItemDeactivatedAfterEdit()) undoManager->EndContinuousEdit();
 
     DrawParentField(selectedEntity);
 
@@ -383,6 +400,7 @@ void Inspector::DrawParentField(Entity* selectedEntity)
         ImGui::SameLine();
         if (ImGui::Button("X", ImVec2(24.0f, 0.0f)))
         {
+            undoManager->RecordSnapshot();
             Entity* defaultRoot = showHiddenEntities ? nullptr : entityStorage->gameScene;
             selectedEntity->SetParent(defaultRoot);
             pickingParentFor = nullptr;
@@ -422,8 +440,13 @@ void Inspector::DrawComponents(Entity* selectedEntity) // TODO: Сделать �
 
         ImGui::PushID(comp); // уникальный ID для каждого компонента
 
-        // Чекбокс активности компонента (прямо из Component::active)
-        ImGui::Checkbox("##CompActive", &comp->active);
+        // Чекбокс активности компонента
+        bool compActive = comp->active;
+        if (ImGui::Checkbox("##CompActive", &compActive))
+        {
+            undoManager->RecordSnapshot(); // <-- ДОБАВИТЬ ДО ИЗМЕНЕНИЯ
+            comp->active = compActive;
+        }
         ImGui::SameLine();
 
         // Кнопка удаления компонента справа
@@ -445,7 +468,7 @@ void Inspector::DrawComponents(Entity* selectedEntity) // TODO: Сделать �
             if (serIt != serializer::components.end() && updIt != updater::components.end())
             {
                 json compJson = serIt->second(comp);
-                if (DrawJsonFields(compJson))
+                if (DrawJsonFields(compJson, undoManager))
                 {
                     updIt->second(comp, compJson);
                 }
@@ -462,6 +485,7 @@ void Inspector::DrawComponents(Entity* selectedEntity) // TODO: Сделать �
 
     if (hasComponentToRemove)
     {
+        undoManager->RecordSnapshot();
         selectedEntity->RemoveComponentByType(componentToRemove);
     }
 
@@ -519,6 +543,7 @@ void Inspector::DrawComponents(Entity* selectedEntity) // TODO: Сделать �
 
             if (ImGui::MenuItem(displayName.c_str()))
             {
+                undoManager->RecordSnapshot();
                 createFn(selectedEntity);
                 ImGui::CloseCurrentPopup();
             }

@@ -7,6 +7,7 @@
 #include "UI/SceneExplorer.h"
 #include "UI/Inspector.h"
 
+#include "UndoManager.h"
 #include "editorGlobals.h"
 
 
@@ -23,6 +24,8 @@ public:
 	void Update();
 
 private:
+	UndoManager* undoManager;
+
 	EditCameraController* editCameraController;
 	DragController* dragController;
 
