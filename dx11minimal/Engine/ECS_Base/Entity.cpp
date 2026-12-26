@@ -48,6 +48,7 @@ Entity::~Entity()
 void Entity::Destroy() {
 	SetParent(nullptr);
 	ClearChildren();
+	ClearComponents();
 
 	deleted = true;
 	NotifyEntityDestroyed(this);
@@ -82,6 +83,16 @@ void Entity::RemoveComponentByType(const std::type_index& componentType)
 	}
 }
 
+
+void Entity::ClearComponents()
+{
+	for (auto& [typeIdx, comp] : components) {
+		NotifyEntityComponentRemoved(this, typeIdx);
+		delete comp;
+	}
+	components.clear();
+	baseToComponents.clear();
+}
 
 
 void Entity::SetParent(Entity* newParent) {
@@ -201,10 +212,14 @@ vector<Entity*> Entity::GetChildren(bool Recursive) {
 
 
 void Entity::ClearChildren() {
-	for (Entity* child : children) {
-		child->Destroy();
-	}
+	std::vector<Entity*> childrenCopy = children;
 	children.clear();
+
+	for (Entity* child : childrenCopy) {
+		if (child) {
+			child->Destroy();
+		}
+	}
 }
 
 

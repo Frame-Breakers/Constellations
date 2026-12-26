@@ -168,6 +168,8 @@ public:
 		return result;
 	}
 
+	void ClearComponents();
+
 	void Destroy();
 	bool IsDeleting();
 
@@ -203,7 +205,7 @@ private:
 	bool deleted = false;
 
 	float timeScale = 1.0f;
-	Entity* parent;
+	Entity* parent = nullptr;
 	EntityStorage* ownerStorage = nullptr;
 
 	std::unordered_map<std::type_index, Component*> components;
