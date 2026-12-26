@@ -71,6 +71,19 @@ int Entity::GetId() {
 }
 
 
+void Entity::RemoveComponentByType(const std::type_index& componentType)
+{
+	auto it = components.find(componentType);
+	if (it != components.end())
+	{
+		NotifyEntityComponentRemoved(this, componentType);
+		delete it->second;
+		components.erase(it);
+	}
+}
+
+
+
 void Entity::SetParent(Entity* newParent) {
 	if (parent == newParent) return;
 

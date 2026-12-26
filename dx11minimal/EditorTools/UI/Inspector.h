@@ -15,4 +15,5 @@ private:
 
 private:
     void DrawParentField(Entity* selectedEntity);
+    void DrawComponents(Entity* selectedEntity);
 };

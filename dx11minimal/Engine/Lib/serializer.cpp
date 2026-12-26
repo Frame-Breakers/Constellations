@@ -330,3 +330,65 @@ void deserializer::Initialize() {
         };
 
 }
+
+//////////////////////////////////////////////////////////////////////////////////
+
+unordered_map<string, function<void(Component*, const nlohmann::json&)>> updater::components;
+
+void updater::Initialize() {
+    components[typeid(Transform).name()] = [](Component* comp, const json& data) { *static_cast<Transform*>(comp) = data.get<Transform>(); };
+    components[typeid(Transform2D).name()] = [](Component* comp, const json& data) { *static_cast<Transform2D*>(comp) = data.get<Transform2D>(); };
+    components[typeid(PhysicBody).name()] = [](Component* comp, const json& data) { *static_cast<PhysicBody*>(comp) = data.get<PhysicBody>(); };
+    components[typeid(RotatingBody).name()] = [](Component* comp, const json& data) { *static_cast<RotatingBody*>(comp) = data.get<RotatingBody>(); };
+    components[typeid(SphereCollider).name()] = [](Component* comp, const json& data) { *static_cast<SphereCollider*>(comp) = data.get<SphereCollider>(); };
+    components[typeid(PlaneCollider).name()] = [](Component* comp, const json& data) { *static_cast<PlaneCollider*>(comp) = data.get<PlaneCollider>(); };
+    components[typeid(MeshCollider).name()] = [](Component* comp, const json& data) { *static_cast<MeshCollider*>(comp) = data.get<MeshCollider>(); };
+    components[typeid(GravityPoint).name()] = [](Component* comp, const json& data) { *static_cast<GravityPoint*>(comp) = data.get<GravityPoint>(); };
+    components[typeid(DelayedDestroy).name()] = [](Component* comp, const json& data) { *static_cast<DelayedDestroy*>(comp) = data.get<DelayedDestroy>(); };
+    components[typeid(Health).name()] = [](Component* comp, const json& data) { *static_cast<Health*>(comp) = data.get<Health>(); };
+    components[typeid(SingleDamager).name()] = [](Component* comp, const json& data) { *static_cast<SingleDamager*>(comp) = data.get<SingleDamager>(); };
+    components[typeid(MultiDamager).name()] = [](Component* comp, const json& data) { *static_cast<MultiDamager*>(comp) = data.get<MultiDamager>(); };
+    components[typeid(RayDamager).name()] = [](Component* comp, const json& data) { *static_cast<RayDamager*>(comp) = data.get<RayDamager>(); };
+    components[typeid(DamageBlocker).name()] = [](Component* comp, const json& data) { *static_cast<DamageBlocker*>(comp) = data.get<DamageBlocker>(); };
+    components[typeid(SoundPlayer).name()] = [](Component* comp, const json& data) { *static_cast<SoundPlayer*>(comp) = data.get<SoundPlayer>(); };
+    components[typeid(Star).name()] = [](Component* comp, const json& data) { *static_cast<Star*>(comp) = data.get<Star>(); };
+    components[typeid(SpriteCluster).name()] = [](Component* comp, const json& data) { *static_cast<SpriteCluster*>(comp) = data.get<SpriteCluster>(); };
+    components[typeid(PointCloud).name()] = [](Component* comp, const json& data) { *static_cast<PointCloud*>(comp) = data.get<PointCloud>(); };
+    components[typeid(Constellation).name()] = [](Component* comp, const json& data) { *static_cast<Constellation*>(comp) = data.get<Constellation>(); };
+    components[typeid(Beam).name()] = [](Component* comp, const json& data) { *static_cast<Beam*>(comp) = data.get<Beam>(); };
+    components[typeid(StarClay).name()] = [](Component* comp, const json& data) { *static_cast<StarClay*>(comp) = data.get<StarClay>(); };
+    components[typeid(ParticleEmitter).name()] = [](Component* comp, const json& data) { *static_cast<ParticleEmitter*>(comp) = data.get<ParticleEmitter>(); };
+    components[typeid(Nebula).name()] = [](Component* comp, const json& data) { *static_cast<Nebula*>(comp) = data.get<Nebula>(); };
+    components[typeid(Mesh).name()] = [](Component* comp, const json& data) { *static_cast<Mesh*>(comp) = data.get<Mesh>(); };
+}
+
+//////////////////////////////////////////////////////////////////////////////////
+
+unordered_map<string, function<void(Entity*)>> creator::components;
+
+void creator::Initialize() {
+    components[typeid(Transform).name()] = [](Entity* e) { if (!e->HasComponent<Transform>()) e->AddComponent<Transform>(); };
+    components[typeid(Transform2D).name()] = [](Entity* e) { if (!e->HasComponent<Transform2D>()) e->AddComponent<Transform2D>(); };
+    components[typeid(PhysicBody).name()] = [](Entity* e) { if (!e->HasComponent<PhysicBody>()) e->AddComponent<PhysicBody>(); };
+    components[typeid(RotatingBody).name()] = [](Entity* e) { if (!e->HasComponent<RotatingBody>()) e->AddComponent<RotatingBody>(); };
+    components[typeid(SphereCollider).name()] = [](Entity* e) { if (!e->HasComponent<SphereCollider>()) e->AddComponent<SphereCollider>(); };
+    components[typeid(PlaneCollider).name()] = [](Entity* e) { if (!e->HasComponent<PlaneCollider>()) e->AddComponent<PlaneCollider>(); };
+    components[typeid(MeshCollider).name()] = [](Entity* e) { if (!e->HasComponent<MeshCollider>()) e->AddComponent<MeshCollider>(); };
+    components[typeid(GravityPoint).name()] = [](Entity* e) { if (!e->HasComponent<GravityPoint>()) e->AddComponent<GravityPoint>(); };
+    components[typeid(DelayedDestroy).name()] = [](Entity* e) { if (!e->HasComponent<DelayedDestroy>()) e->AddComponent<DelayedDestroy>(); };
+    components[typeid(Health).name()] = [](Entity* e) { if (!e->HasComponent<Health>()) e->AddComponent<Health>(); };
+    components[typeid(SingleDamager).name()] = [](Entity* e) { if (!e->HasComponent<SingleDamager>()) e->AddComponent<SingleDamager>(); };
+    components[typeid(MultiDamager).name()] = [](Entity* e) { if (!e->HasComponent<MultiDamager>()) e->AddComponent<MultiDamager>(); };
+    components[typeid(RayDamager).name()] = [](Entity* e) { if (!e->HasComponent<RayDamager>()) e->AddComponent<RayDamager>(); };
+    components[typeid(DamageBlocker).name()] = [](Entity* e) { if (!e->HasComponent<DamageBlocker>()) e->AddComponent<DamageBlocker>(); };
+    components[typeid(SoundPlayer).name()] = [](Entity* e) { if (!e->HasComponent<SoundPlayer>()) e->AddComponent<SoundPlayer>(); };
+    components[typeid(Star).name()] = [](Entity* e) { if (!e->HasComponent<Star>()) e->AddComponent<Star>(); };
+    components[typeid(SpriteCluster).name()] = [](Entity* e) { if (!e->HasComponent<SpriteCluster>()) e->AddComponent<SpriteCluster>(); };
+    components[typeid(PointCloud).name()] = [](Entity* e) { if (!e->HasComponent<PointCloud>()) e->AddComponent<PointCloud>(); };
+    components[typeid(Constellation).name()] = [](Entity* e) { if (!e->HasComponent<Constellation>()) e->AddComponent<Constellation>(); };
+    components[typeid(Beam).name()] = [](Entity* e) { if (!e->HasComponent<Beam>()) e->AddComponent<Beam>(); };
+    components[typeid(StarClay).name()] = [](Entity* e) { if (!e->HasComponent<StarClay>()) e->AddComponent<StarClay>(); };
+    components[typeid(ParticleEmitter).name()] = [](Entity* e) { if (!e->HasComponent<ParticleEmitter>()) e->AddComponent<ParticleEmitter>(); };
+    components[typeid(Nebula).name()] = [](Entity* e) { if (!e->HasComponent<Nebula>()) e->AddComponent<Nebula>(); };
+    components[typeid(Mesh).name()] = [](Entity* e) { if (!e->HasComponent<Mesh>()) e->AddComponent<Mesh>(); };
+}

@@ -18,3 +18,13 @@ namespace deserializer {
 
 	void Initialize();
 }
+
+namespace updater {
+	extern std::unordered_map<std::string, std::function<void(Component*, const nlohmann::json&)>> components;
+	void Initialize();
+}
+
+namespace creator {
+	extern std::unordered_map<std::string, std::function<void(Entity*)>> components;
+	void Initialize();
+}

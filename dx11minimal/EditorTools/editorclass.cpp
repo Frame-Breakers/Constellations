@@ -1,4 +1,5 @@
 #include "editorclass.h"
+#include "UI/enumRegister.h"
 
 using namespace std;
 
@@ -10,6 +11,8 @@ void EditorClass::Initialize()
 
 	editCameraController = Singleton::GetInstance<EditCameraController>();
 	dragController = Singleton::GetInstance<DragController>();
+
+	enumRegister::InitEnumRegistry();
 
 	sceneExplorer.Initialize();
 	inspector.Initialize();

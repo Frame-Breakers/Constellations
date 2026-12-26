@@ -739,7 +739,7 @@ Orientation SpriteSystem::CalculateEmitOrientation(
 
 	switch (emitDir)
 	{
-	case Front:
+	case EmitDirection::Front:
 		result.SetFromDirections(
 			baseOrientation.forward,
 			baseOrientation.right,
@@ -747,7 +747,7 @@ Orientation SpriteSystem::CalculateEmitOrientation(
 		);
 		break;
 
-	case Back:
+	case EmitDirection::Back:
 		result.SetFromDirections(
 			-baseOrientation.forward,
 			-baseOrientation.right,
@@ -755,7 +755,7 @@ Orientation SpriteSystem::CalculateEmitOrientation(
 		);
 		break;
 
-	case Right:
+	case EmitDirection::Right:
 		result.SetFromDirections(
 			baseOrientation.right,
 			-baseOrientation.forward,
@@ -763,7 +763,7 @@ Orientation SpriteSystem::CalculateEmitOrientation(
 		);
 		break;
 
-	case Left:
+	case EmitDirection::Left:
 		result.SetFromDirections(
 			-baseOrientation.right,
 			baseOrientation.forward,
@@ -771,7 +771,7 @@ Orientation SpriteSystem::CalculateEmitOrientation(
 		);
 		break;
 
-	case Up:
+	case EmitDirection::Up:
 		result.SetFromDirections(
 			baseOrientation.up,
 			baseOrientation.right,
@@ -779,7 +779,7 @@ Orientation SpriteSystem::CalculateEmitOrientation(
 		);
 		break;
 
-	case Bottom:
+	case EmitDirection::Bottom:
 		result.SetFromDirections(
 			-baseOrientation.up,
 			baseOrientation.right,

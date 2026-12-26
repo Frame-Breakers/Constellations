@@ -173,6 +173,8 @@ void EntityStorage::Initialize()
 {
     serializer::Initialize();
     deserializer::Initialize();
+    updater::Initialize();
+    creator::Initialize();
 
     gameScene = CreateEntity("_gameScene");
 }

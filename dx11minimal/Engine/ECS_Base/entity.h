@@ -60,6 +60,8 @@ public:
 		}
 	}
 
+	void RemoveComponentByType(const std::type_index& componentType);
+
 	template <typename T>
 	T* GetComponent()
 	{

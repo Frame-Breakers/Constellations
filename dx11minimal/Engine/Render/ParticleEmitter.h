@@ -6,7 +6,7 @@
 #include "../dx11.h"
 
 
-enum EmitDirection
+enum class EmitDirection
 {
 	Front,
 	Back,
