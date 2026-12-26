@@ -1,17 +1,17 @@
 #pragma once
 
 #include "editorUI.h"
-#include "../../Engine/ECS_Base/entity.h"
+#include "../../Engine/ECS_Base/entityStorage.h"
 
 
 class Inspector : public EditorUI
 {
 public:
-    void Initialize(Entity* PickingParentFor);
-    void Update(Entity* selectedEntity);
+    void Initialize() override;
+    void Update();
 
 private:
-    Entity* pickingParentFor;
+    EntityStorage* entityStorage;
 
 private:
     void DrawParentField(Entity* selectedEntity);

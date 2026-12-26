@@ -8,23 +8,17 @@
 class SceneExplorer : public EditorUI
 {
 public:
-    Entity* selectedEntity;
-
-public:
-    void Initialize(Entity* PickingParentFor);
+    void Initialize() override;
     void Update();
 
 private:
     EntityStorage* entityStorage;
-    Entity* pickingParentFor;
 
     Entity* pendingDragSource;
     Entity* pendingDragTarget;
     bool hasPendingReparent;
 
     Entity* pendingOpenEntity;
-
-    bool showHiddenEntities;
 
 private:
     void DrawEntityNode(Entity* entity);

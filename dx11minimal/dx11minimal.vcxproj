@@ -291,6 +291,11 @@
     <ClInclude Include="EditorTools\DragController.h" />
     <ClInclude Include="EditorTools\EditCameraController.h" />
     <ClInclude Include="EditorTools\editorclass.h" />
+    <ClInclude Include="EditorTools\editorGlobals.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Editor|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
+    </ClInclude>
     <ClInclude Include="EditorTools\PivotDrawSystem.h" />
     <ClInclude Include="EditorTools\UI\editorUI.h" />
     <ClInclude Include="EditorTools\UI\Inspector.h" />

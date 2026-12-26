@@ -1,14 +1,17 @@
 #include "Inspector.h"
+#include "../editorGlobals.h"
+#include "../../Engine/Lib/singleton.h"
+
 #include <cstring>
 
 
-void Inspector::Initialize(Entity* PickingParentFor)
+void Inspector::Initialize()
 {
-	pickingParentFor = PickingParentFor;
+    entityStorage = Singleton::GetInstance<EntityStorage>();
 }
 
 
-void Inspector::Update(Entity* selectedEntity)
+void Inspector::Update()
 {
 	ImGui::Begin("Inspector");
 
@@ -72,7 +75,7 @@ void Inspector::DrawParentField(Entity* selectedEntity)
     if (pickingParentFor != selectedEntity)
         pickingParentFor = nullptr;
 
-    // 4. Поле Parent
+    // Поле Parent
     Entity* currentParent = selectedEntity->GetParent();
     const char* parentName = currentParent ? currentParent->name.c_str() : "None (Root)";
 
@@ -91,7 +94,7 @@ void Inspector::DrawParentField(Entity* selectedEntity)
     float clearBtnWidth = currentParent ? 28.0f : 0.0f;
     if (ImGui::Button(parentName, ImVec2(ImGui::GetContentRegionAvail().x - clearBtnWidth, 0.0f)))
     {
-        // Способ 1: Клик по полю включает/выключает режим выбора из Explorer
+        // Клик по полю включает/выключает режим выбора из Explorer
         pickingParentFor = isPicking ? nullptr : selectedEntity;
     }
 
@@ -100,25 +103,8 @@ void Inspector::DrawParentField(Entity* selectedEntity)
         ImGui::PopStyleColor();
     }
 
-    // Способ 2: Перетаскивание (Drag & Drop) сущности из Scene Explorer прямо на поле Parent
-    if (ImGui::BeginDragDropTarget())
-    {
-        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENE_ENTITY_DND"))
-        {
-            Entity* droppedEntity = *(Entity**)payload->Data;
-            if (droppedEntity &&
-                droppedEntity != selectedEntity &&
-                !droppedEntity->IsDescendantOf(selectedEntity))
-            {
-                selectedEntity->SetParent(droppedEntity);
-                pickingParentFor = nullptr;
-            }
-        }
-        ImGui::EndDragDropTarget();
-    }
-
     // Кнопка быстрого сброса родителя (опционально)
-    /*if (currentParent)
+    if (currentParent)
     {
         ImGui::SameLine();
         if (ImGui::Button("X", ImVec2(24.0f, 0.0f)))
@@ -127,7 +113,7 @@ void Inspector::DrawParentField(Entity* selectedEntity)
             selectedEntity->SetParent(defaultRoot);
             pickingParentFor = nullptr;
         }
-    }*/
+    }
 
     // Индикатор выбора возле курсора мыши (когда активен Способ 1)
     if (pickingParentFor != nullptr)

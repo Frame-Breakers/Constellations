@@ -284,6 +284,7 @@
     <ClInclude Include="Vendors\imgui\imstb_truetype.h" />
     <ClInclude Include="EditorTools\UI\editorUI.h" />
     <ClInclude Include="EditorTools\UI\Inspector.h" />
+    <ClInclude Include="EditorTools\editorGlobals.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Resourses\Images\dx11minimal.ico">

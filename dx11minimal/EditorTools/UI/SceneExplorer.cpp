@@ -1,23 +1,19 @@
 #include "SceneExplorer.h"
+#include "../editorGlobals.h"
 #include "../../Engine/Lib/singleton.h"
 
 using namespace std;
 
 
-void SceneExplorer::Initialize(Entity* PickingParentFor)
+void SceneExplorer::Initialize()
 {
-    pickingParentFor = PickingParentFor;
-
     entityStorage = Singleton::GetInstance<EntityStorage>();
-    selectedEntity = nullptr;
 
     pendingDragSource = nullptr;
     pendingDragTarget = nullptr;
     hasPendingReparent = false;
 
     pendingOpenEntity = nullptr;
-
-    showHiddenEntities = false;
 }
 
 
