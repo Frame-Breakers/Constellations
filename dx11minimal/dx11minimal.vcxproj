@@ -415,6 +415,7 @@
     <ClInclude Include="Engine\BasicComponents\Transform2D.h" />
     <ClInclude Include="Engine\Lib\interp.h" />
     <ClInclude Include="Engine\UI\uiSystem.h" />
+    <ClInclude Include="Vendors\imguizmo\ImGuizmo.h" />
     <ClInclude Include="Vendors\imgui\imconfig.h" />
     <ClInclude Include="Vendors\imgui\imgui.h" />
     <ClInclude Include="Vendors\imgui\imgui_impl_dx11.h" />
@@ -1358,6 +1359,7 @@
     <ClCompile Include="Engine\Compute\Quests\QuestManager.cpp" />
     <ClCompile Include="Engine\Compute\Quests\Queststarcollection.cpp" />
     <ClCompile Include="Systems\Transform2DDebugUI.cpp" />
+    <ClCompile Include="Vendors\imguizmo\ImGuizmo.cpp" />
     <ClCompile Include="Vendors\imgui\imgui.cpp" />
     <ClCompile Include="Vendors\imgui\imgui_demo.cpp" />
     <ClCompile Include="Vendors\imgui\imgui_draw.cpp" />

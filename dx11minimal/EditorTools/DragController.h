@@ -8,6 +8,8 @@
 #include "../Engine/Physic/Collision/CollisionManagerClass.h"
 #include "../Engine/ECS_Base/entityStorage.h"
 
+#include "editorGlobals.h"
+
 
 #define SELECT_DISTANCE 10000.0f
 
@@ -18,7 +20,7 @@ class DragController : public ISingleton
 public:
 	void Initialize() override;
 	void Shutdown();
-	void Update();
+	void Update(const EditorViewportRect& viewportRect);
 
 private:
 	CameraClass* camera;
@@ -33,7 +35,9 @@ private:
 	point3d dragOffset;
 
 private:
-	void ProcessPivotDrag();
+	void ProcessHotkeys();
+	void DrawGizmo(const EditorViewportRect& viewportRect);
+	void ProcessSelectionAndPivotDrag();
 	void DragByPivot();
 
 	void ProcessSave();

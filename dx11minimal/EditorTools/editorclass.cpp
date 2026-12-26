@@ -40,6 +40,7 @@ void EditorClass::Update()
 	ImGui_ImplDX11_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
+	ImGuizmo::BeginFrame();
 
 	ImGuiViewport* mainViewport = ImGui::GetMainViewport();
 	// PassthruCentralNode делает центральную часть прозрачной и не перехватывает клики мыши
@@ -77,12 +78,12 @@ void EditorClass::Update()
 		viewportRect.height = max(1.0f, centralNode->Size.y);
 	}
 
-	// Блокируем управление камерой и перетаскивание объектов, ТОЛЬКО если курсор наведен на панель ImGui
-	if (!ImGui::GetIO().WantCaptureMouse)
+	// Блокируем управление камерой, ТОЛЬКО если курсор наведен на панель ImGui
+	if (!ImGui::GetIO().WantCaptureMouse && !ImGuizmo::IsUsing())
 	{
 		editCameraController->Update();
-		dragController->Update();
 	}
+	dragController->Update(viewportRect);
 
 	sceneExplorer.Update();
 	inspector.Update();

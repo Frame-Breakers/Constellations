@@ -7,20 +7,8 @@
 #include "UI/SceneExplorer.h"
 #include "UI/Inspector.h"
 
-// Connecting imgui
-#include "../Vendors/imgui/imgui.h"
-#include "../Vendors/imgui/imgui_internal.h"
-#include "../Vendors/imgui/imgui_impl_win32.h"
-#include "../Vendors/imgui/imgui_impl_dx11.h"
+#include "editorGlobals.h"
 
-
-struct EditorViewportRect
-{
-	float x = 0.0f;
-	float y = 0.0f;
-	float width = 1920.0f;
-	float height = 1080.0f;
-};
 
 
 class EditorClass : public ISingleton
