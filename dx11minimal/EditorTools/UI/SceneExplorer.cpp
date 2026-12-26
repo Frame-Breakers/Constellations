@@ -76,15 +76,7 @@ void SceneExplorer::Update()
         ImGui::EndPopup();
     }
 
-    // Удаление выделенного entity по клавише Delete
-    if (selectedEntity != nullptr &&
-        !ImGui::GetIO().WantTextInput &&
-        ImGui::IsKeyPressed(ImGuiKey_Delete, false))
-    {
-        selectedEntity->Destroy();
-        selectedEntity = nullptr;
-    }
-
+    ProcessHotkeys();
 
     ImGui::End();
 
@@ -273,4 +265,44 @@ void SceneExplorer::EmptyParentPicking()
             pickingParentFor = nullptr;
         }
     }
+}
+
+
+void SceneExplorer::ProcessHotkeys()
+{
+    DeleteKey();
+    EscCancel();
+}
+
+
+void SceneExplorer::DeleteKey()
+{
+    // Удаление выделенного entity по клавише Delete
+    if (selectedEntity != nullptr &&
+        !ImGui::GetIO().WantTextInput &&
+        ImGui::IsKeyPressed(ImGuiKey_Delete, false))
+    {
+        selectedEntity->Destroy();
+        selectedEntity = nullptr;
+    }
+}
+
+
+void SceneExplorer::EscCancel()
+{
+    // Отмена по клавише Escape
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) && !ImGui::GetIO().WantTextInput)
+    {
+        // Если сейчас активна пипетка выбора Parent — сначала отменяем только её
+        if (pickingParentFor != nullptr)
+        {
+            pickingParentFor = nullptr;
+        }
+        // Иначе снимаем выделение с выбранного объекта
+        else if (selectedEntity != nullptr)
+        {
+            selectedEntity = nullptr;
+        }
+    }
+
 }

@@ -212,11 +212,13 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     switch (message)
     {
     case WM_KEYDOWN:
+#ifndef _EDITOR
         if (wParam == VK_ESCAPE)
         {
             PostQuitMessage(0);
             return 0;
         }
+#endif
         break;
 
     case WM_MOUSEWHEEL:

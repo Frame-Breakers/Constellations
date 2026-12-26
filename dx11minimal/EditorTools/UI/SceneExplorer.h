@@ -28,6 +28,10 @@ private:
     void ReparentPending();
     void OpenPending(Entity* entity);
     void EmptyParentPicking();
+
+    void ProcessHotkeys();
+    void DeleteKey();
+    void EscCancel();
 };
 
 #endif
