@@ -24,6 +24,26 @@ void MazeLinkSystem::Shutdown()
 
 void MazeLinkSystem::Update(EntityStorage& entityStorage, float deltaTime)
 {
+	auto itPair = MazeLink::starPairs.begin();
+	auto itLink = mazeLinks.begin();
+
+	while (itPair != MazeLink::starPairs.end()) {
+		Entity* first = itPair->first;
+		Entity* second = itPair->second;
+		if (!first || !second ||
+			!first->HasComponent<Transform>() || !second->HasComponent<Transform>() ||
+			first->name != "RotatingStar" || second->name != "RotatingStar") {
+			(*itLink)->Destroy();
+
+			itPair = MazeLink::starPairs.erase(itPair);
+			itLink = mazeLinks.erase(itLink);
+		}
+		else {
+			++itPair;
+			++itLink;
+		}
+	}
+
 	const std::vector<Entity*>& entities = entityStorage.GetAllEntitiesByName("RotatingStar");
 	size_t size = entities.size();
 	for (int i = 0; i < size; i++) {
