@@ -49,7 +49,7 @@ void SceneExplorer::Update()
     DragNodeToEmptySpace();
 
     // Снятие выделения при ЛКМ на пустое место (не затрагивая клики по самим элементам)
-    if (ImGui::IsMouseDown(0) && ImGui::IsWindowHovered())
+    if (ImGui::IsMouseClicked(0) && ImGui::IsWindowHovered() && !ImGui::IsAnyItemHovered())
     {
         selectedEntity = nullptr;
     }
