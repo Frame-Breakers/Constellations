@@ -10,5 +10,5 @@
 class EditorUI : ISingleton
 {
 public:
-    void Update();
+    //void Update();
 };

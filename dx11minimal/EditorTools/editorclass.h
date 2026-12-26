@@ -5,6 +5,7 @@
 #include "DragController.h"
 
 #include "UI/SceneExplorer.h"
+#include "UI/Inspector.h"
 
 // Connecting imgui
 #include "../Vendors/imgui/imgui.h"
@@ -36,10 +37,9 @@ public:
 private:
 	EditCameraController* editCameraController;
 	DragController* dragController;
-	SceneExplorer sceneExplorer;
 
-private:
-	void SetViewport();
+	SceneExplorer sceneExplorer;
+	Inspector inspector;
 };
 
 #endif

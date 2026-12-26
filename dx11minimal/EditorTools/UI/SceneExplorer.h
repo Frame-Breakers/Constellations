@@ -8,12 +8,14 @@
 class SceneExplorer : public EditorUI
 {
 public:
+    Entity* selectedEntity;
+
+public:
     void Initialize() override;
     void Update();
 
 private:
     EntityStorage* entityStorage;
-    Entity* selectedEntity;
 
 private:
     void DrawEntityNode(Entity* entity);

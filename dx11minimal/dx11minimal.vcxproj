@@ -293,6 +293,7 @@
     <ClInclude Include="EditorTools\editorclass.h" />
     <ClInclude Include="EditorTools\PivotDrawSystem.h" />
     <ClInclude Include="EditorTools\UI\editorUI.h" />
+    <ClInclude Include="EditorTools\UI\Inspector.h" />
     <ClInclude Include="EditorTools\UI\SceneExplorer.h" />
     <ClInclude Include="Engine\DebugTools\LinkRadiusDrawSystem.h" />
     <ClInclude Include="Engine\DebugTools\WayDrawSystem.h" />
@@ -1282,6 +1283,7 @@
     <ClCompile Include="EditorTools\DragController.cpp" />
     <ClCompile Include="EditorTools\EditCameraController.cpp" />
     <ClCompile Include="EditorTools\editorclass.cpp" />
+    <ClCompile Include="EditorTools\UI\Inspector.cpp" />
     <ClCompile Include="EditorTools\UI\SceneExplorer.cpp" />
     <ClCompile Include="Engine\DebugTools\LinkRadiusDrawSystem.cpp" />
     <ClCompile Include="Engine\DebugTools\WayDrawSystem.cpp" />

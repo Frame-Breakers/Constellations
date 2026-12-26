@@ -106,6 +106,7 @@
     <ClCompile Include="Vendors\imgui\imgui_tables.cpp" />
     <ClCompile Include="Vendors\imgui\imgui_widgets.cpp" />
     <ClCompile Include="Vendors\imgui\imgui_demo.cpp" />
+    <ClCompile Include="EditorTools\UI\Inspector.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LevelManagerClass.h">
@@ -282,6 +283,7 @@
     <ClInclude Include="Vendors\imgui\imstb_textedit.h" />
     <ClInclude Include="Vendors\imgui\imstb_truetype.h" />
     <ClInclude Include="EditorTools\UI\editorUI.h" />
+    <ClInclude Include="EditorTools\UI\Inspector.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Resourses\Images\dx11minimal.ico">

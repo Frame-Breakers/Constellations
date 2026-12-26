@@ -10,5 +10,5 @@ struct VS_OUTPUT
 
 float4 PS(VS_OUTPUT input) : SV_Target
 {
-    return float4(renderTexture.Sample(samplerState, input.uv).rgb, 1);
+    return float4(renderTexture.SampleLevel(samplerState, input.uv, 0).rgb, 1);
 }

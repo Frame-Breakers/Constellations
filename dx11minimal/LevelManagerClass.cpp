@@ -413,16 +413,6 @@ void LevelManagerClass::Frame()
 	playerController->ProcessCamera();
 #endif
 
-#ifdef _EDITOR
-	D3D11_VIEWPORT d3dViewport = {};
-	d3dViewport.TopLeftX = editor->viewportRect.x;
-	d3dViewport.TopLeftY = editor->viewportRect.y;
-	d3dViewport.Width = editor->viewportRect.width;
-	d3dViewport.Height = editor->viewportRect.height;
-	d3dViewport.MinDepth = 0.0f;
-	d3dViewport.MaxDepth = 1.0f;
-	context->RSSetViewports(1, &d3dViewport);
-#endif
 	m_World->UpdateRender();
 
 #ifdef _EDITOR
@@ -478,15 +468,14 @@ void LevelManagerClass::InitSystems()
 #ifdef _EDITOR
 	m_World->AddRenderSystem<PivotDrawSystem>();
 	m_World->AddRenderSystem<WayDrawSystem>();
-	m_World->AddRenderSystem<LinkRadiusDrawSystem>();
 #else
 	if (SHOW_PIVOTS) {
 		m_World->AddRenderSystem<PivotDrawSystem>();
 	}
+#endif
 	if (SHOW_LINK_RADIUS) {
 		m_World->AddRenderSystem<LinkRadiusDrawSystem>();
 	}
-#endif
 
 	m_World->AddRenderSystem<UISystem>();
 	m_World->AddRenderSystem<UITextSystem>();
@@ -1319,5 +1308,6 @@ void LevelManagerClass::UpdateFrameAspect()
 	window->aspect = vpH / vpW;
 	window->iaspect = vpW / vpH;
 #endif
+
 	ConstBuf::frame.aspect = XMFLOAT4{ float(window->aspect), float(window->iaspect), float(window->width), float(window->height) };
 }

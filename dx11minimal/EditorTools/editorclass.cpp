@@ -12,6 +12,7 @@ void EditorClass::Initialize()
 	dragController = Singleton::GetInstance<DragController>();
 
 	sceneExplorer.Initialize();
+	inspector.Initialize();
 }
 
 
@@ -38,60 +39,51 @@ void EditorClass::Update()
 	ImGui::NewFrame();
 
 	ImGuiViewport* mainViewport = ImGui::GetMainViewport();
-	// Убрали ImGuiDockNodeFlags_PassthruCentralNode, так как сцену рисуем внутри окна Viewport
-	ImGuiID dockspaceId = ImGui::DockSpaceOverViewport(0, mainViewport);
+	// PassthruCentralNode делает центральную часть прозрачной и не перехватывает клики мыши
+	ImGuiID dockspaceId = ImGui::DockSpaceOverViewport(0, mainViewport, ImGuiDockNodeFlags_PassthruCentralNode);
 
 	static bool firstTime = true;
 	if (firstTime)
 	{
 		firstTime = false;
-		// Принудительно собираем стартовый макет, если он еще не был разбит
 		if (ImGui::DockBuilderGetNode(dockspaceId) == nullptr || !ImGui::DockBuilderGetNode(dockspaceId)->IsSplitNode())
 		{
 			ImGui::DockBuilderRemoveNode(dockspaceId);
-			ImGui::DockBuilderAddNode(dockspaceId, ImGuiDockNodeFlags_DockSpace);
+			ImGui::DockBuilderAddNode(dockspaceId, ImGuiDockNodeFlags_DockSpace | ImGuiDockNodeFlags_PassthruCentralNode);
 			ImGui::DockBuilderSetNodeSize(dockspaceId, mainViewport->Size);
 
 			ImGuiID dockMainId = dockspaceId;
+			// Отрезаем правую колонку (22% ширины экрана)
 			ImGuiID dockRightId = ImGui::DockBuilderSplitNode(dockMainId, ImGuiDir_Right, 0.22f, nullptr, &dockMainId);
+			// Делим правую колонку пополам по вертикали: верх (50%) — Scene Explorer, низ (50%) — Inspector
+			ImGuiID dockRightBottomId = ImGui::DockBuilderSplitNode(dockRightId, ImGuiDir_Down, 0.50f, nullptr, &dockRightId);
 
+			// Пристыковываем только боковые панели (Viewport не создаем!)
 			ImGui::DockBuilderDockWindow("Scene Explorer", dockRightId);
-			ImGui::DockBuilderDockWindow("Viewport", dockMainId);
+			ImGui::DockBuilderDockWindow("Inspector", dockRightBottomId);
 			ImGui::DockBuilderFinish(dockspaceId);
 		}
 	}
 
-	editCameraController->Update();
-	dragController->Update();
+	// Автоматический расчет прямоугольника сцены между ВСЕМИ панелями (справа, слева, сверху, снизу)
+	if (ImGuiDockNode* centralNode = ImGui::DockBuilderGetCentralNode(dockspaceId))
+	{
+		viewportRect.x = centralNode->Pos.x - mainViewport->Pos.x;
+		viewportRect.y = centralNode->Pos.y - mainViewport->Pos.y;
+		viewportRect.width = max(1.0f, centralNode->Size.x);
+		viewportRect.height = max(1.0f, centralNode->Size.y);
+	}
+
+	// Блокируем управление камерой и перетаскивание объектов, ТОЛЬКО если курсор наведен на панель ImGui
+	if (!ImGui::GetIO().WantCaptureMouse)
+	{
+		editCameraController->Update();
+		dragController->Update();
+	}
 
 	sceneExplorer.Update();
-	SetViewport();
+	inspector.Update(sceneExplorer.selectedEntity);
 
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-}
-
-
-
-void EditorClass::SetViewport()
-{
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-	ImGui::Begin("Viewport");
-
-	ImVec2 viewportMinRegion = ImGui::GetWindowContentRegionMin();
-	ImVec2 windowPos = ImGui::GetWindowPos();
-	viewportRect.x = windowPos.x + viewportMinRegion.x;
-	viewportRect.y = windowPos.y + viewportMinRegion.y;
-
-	ImVec2 viewportPanelSize = ImGui::GetContentRegionAvail();
-	viewportRect.width = max(1.0f, viewportPanelSize.x);
-	viewportRect.height = max(1.0f, viewportPanelSize.y);
-
-	if (sceneSRV)
-	{
-		ImGui::Image((ImTextureID)sceneSRV, viewportPanelSize);
-	}
-
-	ImGui::End();
-	ImGui::PopStyleVar();
 }

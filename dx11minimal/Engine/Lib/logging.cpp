@@ -6,3 +6,8 @@ void Log(const char* message)
 {
 	OutputDebugStringA(message);
 }
+
+void Log(const std::string& message)
+{
+	OutputDebugStringA(message.c_str());
+}

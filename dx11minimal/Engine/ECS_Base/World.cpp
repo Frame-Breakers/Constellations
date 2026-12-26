@@ -139,26 +139,38 @@ void World::UpdateRender()
 		renderSystems[i]->Update(*entityStorage, timer::deltaTimeS);
 	}
 
-	Textures::CreateMipMap();
-
-#ifdef _EDITOR
-	// Запоминаем индекс текстуры с отрендеренной сценой и переключаемся на главный экран
-	int sceneTexIndex = Textures::currentRT;
-	Textures::RenderTarget(mainRTIndex, 0);
-	Draw::Clear({ 0.1f, 0.1f, 0.1f, 1.0f }); // очищаем фон главного окна
-
-	// Передаем готовую текстуру сцены в EditorClass
-	editor->sceneSRV = Textures::Texture[sceneTexIndex].TextureResView;
-#else
+	//Textures::CreateMipMap();
 	Draw::OutputRenderTextures();
 
 	Blend::Blending(Blend::blendmode::off, Blend::blendop::add);
 	Depth::Depth(Depth::depthmode::off);
 	Rasterizer::Cull(Rasterizer::cullmode::off);
 
+#ifdef _EDITOR
+	D3D11_VIEWPORT sceneViewport = {};
+	sceneViewport.TopLeftX = editor->viewportRect.x;
+	sceneViewport.TopLeftY = editor->viewportRect.y;
+	sceneViewport.Width = editor->viewportRect.width;
+	sceneViewport.Height = editor->viewportRect.height;
+	sceneViewport.MinDepth = 0.0f;
+	sceneViewport.MaxDepth = 1.0f;
+	context->RSSetViewports(1, &sceneViewport);
+#endif
+
 	Shaders::vShader(10);
 	Shaders::pShader(100);
 	context->Draw(6, 0);
+
+#ifdef _EDITOR
+	WindowClass* win = Singleton::GetInstance<WindowClass>();
+	D3D11_VIEWPORT fullViewport = {};
+	fullViewport.TopLeftX = 0.0f;
+	fullViewport.TopLeftY = 0.0f;
+	fullViewport.Width = float(win->width);
+	fullViewport.Height = float(win->height);
+	fullViewport.MinDepth = 0.0f;
+	fullViewport.MaxDepth = 1.0f;
+	context->RSSetViewports(1, &fullViewport);
 #endif
 }
 
