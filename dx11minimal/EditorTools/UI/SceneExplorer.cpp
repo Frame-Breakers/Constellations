@@ -142,13 +142,25 @@ void SceneExplorer::DrawEntityNode(Entity* entity)
             pendingOpenEntity = entity;
         }
 
-        if (ImGui::BeginMenu("Add Component"))
+        if (ImGui::BeginMenu("Add component"))
         {
             DrawAddComponentList(undoManager);
             ImGui::EndMenu();
         }
 
         ImGui::Separator();
+
+        if (ImGui::MenuItem("Clear children"))
+        {
+            undoManager->RecordSnapshot();
+            selectedEntity->ClearChildren();
+        }
+
+        if (ImGui::MenuItem("Clear components"))
+        {
+            undoManager->RecordSnapshot();
+            selectedEntity->ClearComponents();
+        }
 
         if (ImGui::MenuItem("Delete", "Del"))
         {
