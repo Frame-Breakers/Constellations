@@ -296,6 +296,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Editor|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClInclude>
+    <ClInclude Include="EditorTools\editorUtils.h" />
     <ClInclude Include="EditorTools\UI\enumRegister.h" />
     <ClInclude Include="EditorTools\PivotDrawSystem.h" />
     <ClInclude Include="EditorTools\UI\editorUI.h" />
@@ -1291,6 +1292,7 @@
     <ClCompile Include="EditorTools\DragController.cpp" />
     <ClCompile Include="EditorTools\EditCameraController.cpp" />
     <ClCompile Include="EditorTools\editorclass.cpp" />
+    <ClCompile Include="EditorTools\editorUtils.cpp" />
     <ClCompile Include="EditorTools\UI\enumRegister.cpp" />
     <ClCompile Include="EditorTools\UI\Inspector.cpp" />
     <ClCompile Include="EditorTools\UI\SceneExplorer.cpp" />

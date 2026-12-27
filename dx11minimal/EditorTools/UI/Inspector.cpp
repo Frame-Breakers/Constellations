@@ -2,6 +2,7 @@
 #include "../editorGlobals.h"
 #include "../../Engine/Lib/singleton.h"
 
+#include "../editorUtils.h"
 #include "../../Engine/Lib/serializer.h"
 #include "enumRegister.h"
 #include "../../ecsHeaders.h"
@@ -17,13 +18,6 @@ using namespace DirectX;
 
 // TODO: оформить функции почище
 
-
-// Убирает "struct " или "class " из typeid().name() для красивого заголовка
-static std::string FormatComponentName(const std::string& rawName)
-{
-    size_t spacePos = rawName.find(' ');
-    return (spacePos != std::string::npos) ? rawName.substr(spacePos + 1) : rawName;
-}
 
 // Вспомогательная конвертация матрицы вращения в углы Эйлера (в градусах) и обратно
 static XMFLOAT3 MatrixToEulerDeg(const json& mJson)
@@ -498,59 +492,7 @@ void Inspector::DrawComponents(Entity* selectedEntity) // TODO: Сделать �
 
     if (ImGui::BeginPopup("AddComponentPopup"))
     {
-        static char searchFilter[64] = "";
-        if (ImGui::IsWindowAppearing())
-        {
-            searchFilter[0] = '\0';
-            ImGui::SetKeyboardFocusHere(); // сразу ставим курсор в поиск при открытии
-        }
-
-        ImGui::InputTextWithHint("##SearchComp", "Search component...", searchFilter, sizeof(searchFilter));
-        ImGui::Separator();
-
-        std::string filterLower = searchFilter;
-        std::transform(filterLower.begin(), filterLower.end(), filterLower.begin(), ::tolower);
-
-        // Собираем список уже установленных типов компонентов на текущей сущности
-        const auto& existingComponents = selectedEntity->GetComponents();
-
-        for (const auto& [rawTypeName, createFn] : creator::components)
-        {
-            std::string displayName = FormatComponentName(rawTypeName);
-
-            // Фильтр по строке поиска
-            if (!filterLower.empty())
-            {
-                std::string nameLower = displayName;
-                std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), ::tolower);
-                if (nameLower.find(filterLower) == std::string::npos)
-                    continue;
-            }
-
-            // Проверяем, есть ли уже такой компонент у entity
-            bool alreadyHas = false;
-            for (const auto& [existingType, existingComp] : existingComponents)
-            {
-                if (existingComp && std::string(typeid(*existingComp).name()) == rawTypeName)
-                {
-                    alreadyHas = true;
-                    break;
-                }
-            }
-
-            // Если компонент уже добавлен — делаем пункт неактивным (серым)
-            if (alreadyHas) ImGui::BeginDisabled();
-
-            if (ImGui::MenuItem(displayName.c_str()))
-            {
-                undoManager->RecordSnapshot();
-                createFn(selectedEntity);
-                ImGui::CloseCurrentPopup();
-            }
-
-            if (alreadyHas) ImGui::EndDisabled();
-        }
-
+        DrawAddComponentList(undoManager);
         ImGui::EndPopup();
     }
 }

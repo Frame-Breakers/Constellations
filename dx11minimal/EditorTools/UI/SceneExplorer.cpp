@@ -1,5 +1,6 @@
 #include "SceneExplorer.h"
 #include "../editorGlobals.h"
+#include "../editorUtils.h"
 #include "../../Engine/Lib/singleton.h"
 
 using namespace std;
@@ -140,6 +141,14 @@ void SceneExplorer::DrawEntityNode(Entity* entity)
             // Раскрываем родительский узел, чтобы сразу увидеть созданного ребенка
             pendingOpenEntity = entity;
         }
+
+        if (ImGui::BeginMenu("Add Component"))
+        {
+            DrawAddComponentList(undoManager);
+            ImGui::EndMenu();
+        }
+
+        ImGui::Separator();
 
         if (ImGui::MenuItem("Delete", "Del"))
         {
