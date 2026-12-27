@@ -145,6 +145,24 @@
         },
         {
             "active": true,
+            "blobsRadius": [
+                0.20000000298023224,
+                0.4000000059604645
+            ],
+            "coreRadius": 0.5,
+            "lifetime": 5000.0,
+            "out_blobsRadius": [
+                0.10000000149011612,
+                0.25
+            ],
+            "out_blobsRate": 5.0,
+            "pShader": 31,
+            "rate": 20.0,
+            "type": "struct StarClay",
+            "vShader": 31
+        },
+        {
+            "active": true,
             "brightness": 0.20000000298023224,
             "color": {
                 "x": 1.0,
@@ -188,24 +206,6 @@
             },
             "type": "struct PointCloud",
             "vShader": 17
-        },
-        {
-            "active": true,
-            "blobsRadius": [
-                0.20000000298023224,
-                0.4000000059604645
-            ],
-            "coreRadius": 0.5,
-            "lifetime": 5000.0,
-            "out_blobsRadius": [
-                0.10000000149011612,
-                0.25
-            ],
-            "out_blobsRate": 5.0,
-            "pShader": 31,
-            "rate": 20.0,
-            "type": "struct StarClay",
-            "vShader": 31
         }
     ],
     "name": "Player",
