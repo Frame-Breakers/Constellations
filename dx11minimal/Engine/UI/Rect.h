@@ -18,4 +18,13 @@ struct Rect : Component
 	int pShader = 13;
 };
 
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Rect,
+	active,
+	opacity,
+	color,
+	cornerRadius,
+	cornerType,
+	vShader,
+	pShader)
+
 #endif

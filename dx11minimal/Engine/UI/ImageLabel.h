@@ -17,4 +17,12 @@ struct ImageLabel : Component
 	int pShader = 28;
 };
 
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ImageLabel,
+	active,
+	textureName,
+	opacity,
+	color,
+	vShader,
+	pShader)
+
 #endif

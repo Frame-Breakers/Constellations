@@ -111,6 +111,7 @@
     <ClCompile Include="Vendors\imguizmo\ImGuizmo.cpp" />
     <ClCompile Include="EditorTools\UndoManager.cpp" />
     <ClCompile Include="EditorTools\editorUtils.cpp" />
+    <ClCompile Include="EditorTools\UI\assetRegister.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LevelManagerClass.h">
@@ -293,6 +294,7 @@
     <ClInclude Include="Vendors\imguizmo\ImGuizmo.h" />
     <ClInclude Include="EditorTools\UndoManager.h" />
     <ClInclude Include="EditorTools\editorUtils.h" />
+    <ClInclude Include="EditorTools\UI\assetRegister.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Resourses\Images\dx11minimal.ico">

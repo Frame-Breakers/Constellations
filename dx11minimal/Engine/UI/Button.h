@@ -21,4 +21,17 @@ struct Button : Component
 	bool isReleased = false;
 };
 
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Button,
+	active,
+	color,
+	clickColor,
+	opacity,
+	cornerRadius,
+	cornerType,
+	vShader,
+	pShader,
+	isDown,
+	isClicked,
+	isReleased)
+
 #endif

@@ -3,12 +3,13 @@
 #include "../../Engine/Physic/Collision/CollisionGroup.h"
 #include "../../Engine/BasicComponents/Transform2D.h"
 #include "../../Engine/Render/ParticleEmitter.h"
+#include "../../Engine/UI/cornerType.h"
 
 
 std::unordered_map<std::string, std::vector<enumRegister::EnumOption>> enumRegister::enumMap;
 
 
-void enumRegister::InitEnumRegistry()
+void enumRegister::InitEnumRegister()
 {
     static bool initialized = false;
     if (initialized) return;
@@ -48,5 +49,11 @@ void enumRegister::InitEnumRegistry()
         { static_cast<int>(EmitDirection::Left),   "Left" },
         { static_cast<int>(EmitDirection::Up),     "Up" },
         { static_cast<int>(EmitDirection::Bottom), "Bottom" },
+    };
+
+    // Для UI (cornerType)
+    enumMap["cornerType"] = {
+        { static_cast<int>(CornerType::Strict),  "Strict" },
+        { static_cast<int>(CornerType::Smooth),   "Smooth" },
     };
 }

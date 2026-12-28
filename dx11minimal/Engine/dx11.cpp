@@ -286,10 +286,10 @@ int Textures::Create(int index, tType type, tFormat format, XMFLOAT2 size, bool 
 	}
 
 	texturesCount = max(index, texturesCount + 1);
-	std::string name = "texture_" + std::to_string(index);
-	//std::string name = index == mainRTIndex ? "MainRT" : "texture_" + std::to_string(index);
+	//std::string name = "texture_" + std::to_string(index);
+	////std::string name = index == mainRTIndex ? "MainRT" : "texture_" + std::to_string(index);
 
-	TextureName[name] = index;
+	//TextureName[name] = index;
 
 	return ProcessCreating(index, type, format, size, mipMaps, depth, uav);
 }
@@ -400,8 +400,13 @@ void Textures::CopyDepth(int source, int destination)
 
 void Textures::TextureToShader(std::string texName, unsigned int slot, targetshader tA)
 {
-	int index = TextureName[texName];
-	TextureToShader(index, slot, tA);
+	if (texName.empty()) return;
+
+	auto it = TextureName.find(texName);
+	if (it != TextureName.end())
+	{
+		TextureToShader(it->second, slot, tA);
+	}
 }
 
 void Textures::TextureToShader(int texIndex, unsigned int slot, targetshader tA)
@@ -426,8 +431,13 @@ void Textures::CreateMipMap(int texture)
 
 void Textures::RenderTarget(std::string target, unsigned int level)
 {
-	int index = TextureName[target];
-	RenderTarget(index, level);
+	if (target.empty()) return;
+
+	auto it = TextureName.find(target);
+	if (it != TextureName.end())
+	{
+		RenderTarget(it->second, level);
+	}
 }
 
 void Textures::RenderTarget(int target, unsigned int level)
@@ -452,8 +462,13 @@ void Textures::RenderTarget(int target, unsigned int level)
 
 void Textures::DepthTarget(std::string depthTarget, int depthMipLevel = 0)
 {
-	int index = TextureName[depthTarget];
-	DepthTarget(index, depthMipLevel);
+	if (depthTarget.empty()) return;
+
+	auto it = TextureName.find(depthTarget);
+	if (it != TextureName.end())
+	{
+		DepthTarget(it->second, depthMipLevel);
+	}
 }
 
 void Textures::DepthTarget(int depthTarget, int depthMipLevel = 0)
@@ -800,7 +815,7 @@ void Textures::LoadPNGTexture(const std::string name, const wchar_t* filename)
 
 	// Logging
 	char logMsg[256];
-	sprintf_s(logMsg, "PNG loaded: %dx%d, size: %d bytes\n", width, height, imageSize);
+	sprintf_s(logMsg, "PNG %s loaded: %dx%d, size: %d bytes\n", name.c_str(), width, height, imageSize);
 	Log(logMsg);
 }
 
@@ -985,6 +1000,8 @@ IXAudio2SourceVoice* Audio::Play(int soundIndex) {
 
 // Воспроизведение по имени (использует SoundName)
 IXAudio2SourceVoice* Audio::Play(const std::string& name) {
+	if (name.empty()) return nullptr;
+
 	auto it = SoundName.find(name);
 	if (it != SoundName.end()) {
 		return Play(it->second);

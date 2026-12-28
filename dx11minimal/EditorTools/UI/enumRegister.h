@@ -14,5 +14,5 @@ namespace enumRegister
     // Карта: имя поля в JSON (например, "compress" или "collisionGroup") -> список вариантов
     extern std::unordered_map<std::string, std::vector<EnumOption>> enumMap;
 
-    void InitEnumRegistry();
+    void InitEnumRegister();
 }

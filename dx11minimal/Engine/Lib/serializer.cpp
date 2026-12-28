@@ -189,6 +189,29 @@ void serializer::Initialize() {
         j["type"] = typeid(Mesh).name();
         return j;
         };
+
+    // UI
+
+    components[typeid(Rect).name()] = [](Component* comp) {
+        auto* c = static_cast<Rect*>(comp);
+        json j = *c;
+        j["type"] = typeid(Rect).name();
+        return j;
+        };
+
+    components[typeid(Button).name()] = [](Component* comp) {
+        auto* c = static_cast<Button*>(comp);
+        json j = *c;
+        j["type"] = typeid(Button).name();
+        return j;
+        };
+
+    components[typeid(ImageLabel).name()] = [](Component* comp) {
+        auto* c = static_cast<ImageLabel*>(comp);
+        json j = *c;
+        j["type"] = typeid(ImageLabel).name();
+        return j;
+        };
 }
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -329,6 +352,22 @@ void deserializer::Initialize() {
         *c = data.get<Mesh>();
         };
 
+    // UI
+
+    components[typeid(Rect).name()] = [](Entity* entity, const json& data) {
+        Rect* c = entity->AddComponent<Rect>();
+        *c = data.get<Rect>();
+        };
+
+    components[typeid(Button).name()] = [](Entity* entity, const json& data) {
+        Button* c = entity->AddComponent<Button>();
+        *c = data.get<Button>();
+        };
+
+    components[typeid(ImageLabel).name()] = [](Entity* entity, const json& data) {
+        ImageLabel* c = entity->AddComponent<ImageLabel>();
+        *c = data.get<ImageLabel>();
+        };
 }
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -360,6 +399,9 @@ void updater::Initialize() {
     components[typeid(ParticleEmitter).name()] = [](Component* comp, const json& data) { *static_cast<ParticleEmitter*>(comp) = data.get<ParticleEmitter>(); };
     components[typeid(Nebula).name()] = [](Component* comp, const json& data) { *static_cast<Nebula*>(comp) = data.get<Nebula>(); };
     components[typeid(Mesh).name()] = [](Component* comp, const json& data) { *static_cast<Mesh*>(comp) = data.get<Mesh>(); };
+    components[typeid(Rect).name()] = [](Component* comp, const json& data) { *static_cast<Rect*>(comp) = data.get<Rect>(); };
+    components[typeid(Button).name()] = [](Component* comp, const json& data) { *static_cast<Button*>(comp) = data.get<Button>(); };
+    components[typeid(ImageLabel).name()] = [](Component* comp, const json& data) { *static_cast<ImageLabel*>(comp) = data.get<ImageLabel>(); };
 }
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -391,4 +433,7 @@ void creator::Initialize() {
     components[typeid(ParticleEmitter).name()] = [](Entity* e) { if (!e->HasComponent<ParticleEmitter>()) e->AddComponent<ParticleEmitter>(); };
     components[typeid(Nebula).name()] = [](Entity* e) { if (!e->HasComponent<Nebula>()) e->AddComponent<Nebula>(); };
     components[typeid(Mesh).name()] = [](Entity* e) { if (!e->HasComponent<Mesh>()) e->AddComponent<Mesh>(); };
+    components[typeid(Rect).name()] = [](Entity* e) { if (!e->HasComponent<Rect>()) e->AddComponent<Rect>(); };
+    components[typeid(Button).name()] = [](Entity* e) { if (!e->HasComponent<Button>()) e->AddComponent<Button>(); };
+    components[typeid(ImageLabel).name()] = [](Entity* e) { if (!e->HasComponent<ImageLabel>()) e->AddComponent<ImageLabel>(); };
 }

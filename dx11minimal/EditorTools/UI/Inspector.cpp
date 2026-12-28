@@ -5,6 +5,7 @@
 #include "../editorUtils.h"
 #include "../../Engine/Lib/serializer.h"
 #include "enumRegister.h"
+#include "assetRegister.h"
 #include "../../ecsHeaders.h"
 #include <DirectXMath.h>
 #include <algorithm>
@@ -183,9 +184,51 @@ static bool DrawJsonValue(const char* label, json& val, UndoManager* undoManager
     else if (val.is_string())
     {
         std::string s = val.get<std::string>();
-        char buf[256];
-        strncpy_s(buf, s.c_str(), sizeof(buf) - 1);
-        if (ImGui::InputText(label, buf, sizeof(buf))) { val = std::string(buf); modified = true; }
+
+        // Проверяем, зарегистрировано ли это поле как enum
+        auto assetIt = assetRegister::assetMap.find(label);
+        if (assetIt != assetRegister::assetMap.end())
+        {
+            const auto& options = *(assetIt->second);
+
+            // Находим текстовое имя текущего значения
+            const char* previewName = "Empty";
+            const auto& opt = options.find(s);
+            if (opt != options.end()) {
+                previewName = opt->first.c_str();
+            }
+
+            // Рисуем выпадающий список ImGui::Combo
+            if (ImGui::BeginCombo(label, previewName))
+            {
+                for (const auto& [key, index] : options)
+                {
+                    if (key.empty()) continue;
+
+                    bool isSelected = (key == s);
+                    if (ImGui::Selectable(key.c_str(), isSelected))
+                    {
+                        val = key;
+                        modified = true;
+                    }
+                    if (isSelected)
+                    {
+                        ImGui::SetItemDefaultFocus();
+                    }
+                }
+                ImGui::EndCombo();
+            }
+        }
+        else
+        {
+            // Обычная строка
+            char buf[256];
+            strncpy_s(buf, s.c_str(), sizeof(buf) - 1);
+            if (ImGui::InputText(label, buf, sizeof(buf))) {
+                val = std::string(buf);
+                modified = true;
+            }
+        }
     }
     else if (val.is_array())
     {
