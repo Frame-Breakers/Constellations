@@ -481,7 +481,7 @@ void Inspector::DrawComponents(Entity* selectedEntity) // TODO: Сделать �
         bool compActive = comp->active;
         if (ImGui::Checkbox("##CompActive", &compActive))
         {
-            undoManager->RecordSnapshot(); // <-- ДОБАВИТЬ ДО ИЗМЕНЕНИЯ
+            undoManager->RecordSnapshot();
             comp->active = compActive;
         }
         ImGui::SameLine();
