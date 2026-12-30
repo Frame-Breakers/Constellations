@@ -800,7 +800,7 @@
             "timeScale": 1.0
         },
         {
-            "active": true,
+            "active": false,
             "children": [],
             "components": [
                 {
@@ -868,7 +868,7 @@
             "timeScale": 1.0
         },
         {
-            "active": true,
+            "active": false,
             "children": [
                 {
                     "active": true,
